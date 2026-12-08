@@ -1,8 +1,10 @@
 # Godot, its web export templates and its web editor, for the game and editor targets, the models' rollouts and the judges, who may run the game headless.
 FROM ubuntu:24.04
 ARG GODOT_VERSION=4.7.2
-# xvfb, xauth and Mesa give the judges a virtual display with software OpenGL, so they can render the game and keep screenshots as evidence.
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip git git-lfs python3 python3-pil libfontconfig1 libgl1 libxi6 libxrandr2 libxinerama1 libxcursor1 xvfb xauth libgl1-mesa-dri \
+# Blender provides headless 3D asset tools. Xvfb, Xauth and Mesa provide software rendering.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    blender ca-certificates curl unzip git git-lfs python3 python3-pil \
+    libfontconfig1 libgl1 libxi6 libxrandr2 libxinerama1 libxcursor1 xvfb xauth libgl1-mesa-dri \
  && rm -rf /var/lib/apt/lists/*
 RUN arch=$(dpkg --print-architecture | sed 's/amd64/x86_64/; s/arm64/arm64/') \
  && curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.${arch}.zip" \
