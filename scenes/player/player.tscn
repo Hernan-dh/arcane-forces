@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/player/mana_pool.gd" id="ManaPool"]
+
 [ext_resource type="PackedScene" path="res://scenes/combat/combatant.tscn" id="Combatant"]
 [ext_resource type="Resource" path="res://scenes/combat/ward.tres" id="Ward"]
 
@@ -369,3 +371,6 @@ shape = SubResource("Shape_body")
 [node name="Combatant" parent="." instance=ExtResource("Combatant")]
 team = 1
 protection_on_hit = ExtResource("Ward")
+
+[node name="ManaPool" type="Node" parent="."]
+script = ExtResource("ManaPool")

@@ -22,6 +22,7 @@ func _ready():
 	camera.follow(hero)
 	ruins.track_player(hero)
 	hero.vitals.defeated.connect(return_to_sanctum)
+	hud.bind_resources(hero)
 	update_hud()
 
 func _physics_process(delta: float):
@@ -41,6 +42,8 @@ func _physics_process(delta: float):
 		mend_requested = false
 		combat.cast_mend(hero)
 	combat.advance(hero, delta)
+
+func _process(_delta: float):
 	update_hud()
 
 func _unhandled_key_input(event: InputEvent):
@@ -62,13 +65,13 @@ func _unhandled_input(event: InputEvent):
 		bolt_requested = true
 
 func return_to_sanctum():
+	pulse_requested = false
+	bolt_requested = false
+	mend_requested = false
 	hero.teleport_to(spawn.global_position)
 	camera.snap_to_target()
+	hero.mana.refill()
 	hero.vitals.reset()
 
 func update_hud():
-	hud.display_status(
-		ruins.area_name(hero.global_position), hero.vitals.health, hero.vitals.max_health, ruins.attuned_count,
-		ruins.obelisk_count()
-	)
-	hud.display_combat(combat.mend_time_left, hero.vitals.effects.labels())
+	hud.display(ruins.area_name(hero.global_position), ruins.attuned_count, ruins.obelisk_count(), hero, combat)

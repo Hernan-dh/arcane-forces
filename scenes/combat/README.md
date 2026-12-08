@@ -8,4 +8,6 @@
 
 The sanctum uses these components for Frost Bolt, Pulse, Mend, and the ward that briefly protects the mage after a hit.
 
+The mage's `ManaPool` controls capacity, regeneration rate, and the delay after spending mana. Spell costs are set on `Combat`. The HUD uses the same availability check as casting, so it reflects both cooldowns and resource limits.
+
 Enemy scenes live in `scenes/enemies/`. Instance one directly under `Combat` in the main scene to join the encounter. Each enemy uses the shared movement and combatant components, with its own attack script and inspector settings.

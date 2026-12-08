@@ -1,6 +1,7 @@
 extends "res://physics/character_motion.gd"
 
 const Combatant = preload("res://scenes/combat/combatant.gd")
+const ManaPool = preload("res://scenes/player/mana_pool.gd")
 
 @export var move_speed := 4.0
 @export var aim_dead_zone := 0.18
@@ -12,6 +13,7 @@ var aim_cursor := Vector2(-1, -1)
 @onready var left_leg: Node3D = $Visuals/LegLeft
 @onready var right_leg: Node3D = $Visuals/LegRight
 @onready var vitals: Combatant = $Combatant
+@onready var mana: ManaPool = $ManaPool
 
 func _ready():
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS)

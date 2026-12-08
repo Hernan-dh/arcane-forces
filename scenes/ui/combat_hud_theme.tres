@@ -1,0 +1,151 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="Style_Frame"]
+bg_color = Color(0.070588, 0.098039, 0.145098, 0.929412)
+content_margin_left = 12.0
+border_width_left = 1
+content_margin_top = 10.0
+border_width_top = 1
+content_margin_right = 12.0
+border_width_right = 1
+content_margin_bottom = 10.0
+border_width_bottom = 2
+border_color = Color(0.611765, 0.458824, 0.301961, 0.709804)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_color = Color(0.012, 0.025, 0.044, 0.60)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="Style_Card"]
+bg_color = Color(0.125490, 0.164706, 0.227451, 0.925490)
+content_margin_left = 8.0
+border_width_left = 1
+content_margin_top = 7.0
+border_width_top = 1
+content_margin_right = 8.0
+border_width_right = 1
+content_margin_bottom = 6.0
+border_width_bottom = 1
+border_color = Color(0.466667, 0.521569, 0.603922, 0.396078)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_Key"]
+bg_color = Color(0.062745, 0.090196, 0.141176, 1.000000)
+content_margin_left = 5.0
+border_width_left = 1
+content_margin_top = 3.0
+border_width_top = 1
+content_margin_right = 5.0
+border_width_right = 1
+content_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(0.494118, 0.415686, 0.337255, 0.615686)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_Track"]
+bg_color = Color(0.043137, 0.066667, 0.113725, 1.000000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.294118, 0.337255, 0.427451, 1.000000)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_Health"]
+bg_color = Color(0.847059, 0.341176, 0.407843, 1.000000)
+border_width_top = 1
+border_color = Color(1.000000, 0.607843, 0.576471, 1.000000)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_Mana"]
+bg_color = Color(0.274510, 0.603922, 0.800000, 1.000000)
+border_width_top = 1
+border_color = Color(0.517647, 0.917647, 0.980392, 1.000000)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_CooldownBase"]
+bg_color = Color(0.066667, 0.105882, 0.168627, 1.000000)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_left = 1
+corner_radius_bottom_right = 1
+
+[sub_resource type="StyleBoxFlat" id="Style_CooldownFill"]
+bg_color = Color(0.862745, 0.666667, 0.400000, 1.000000)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_left = 1
+corner_radius_bottom_right = 1
+
+[resource]
+VBoxContainer/constants/separation = 5
+HBoxContainer/constants/separation = 8
+HudFrame/base_type = &"PanelContainer"
+HudFrame/styles/panel = SubResource("Style_Frame")
+SpellCard/base_type = &"PanelContainer"
+SpellCard/styles/panel = SubResource("Style_Card")
+KeyCap/base_type = &"PanelContainer"
+KeyCap/styles/panel = SubResource("Style_Key")
+HealthTrack/base_type = &"ProgressBar"
+HealthTrack/styles/background = SubResource("Style_Track")
+HealthTrack/styles/fill = SubResource("Style_Health")
+ManaTrack/base_type = &"ProgressBar"
+ManaTrack/styles/background = SubResource("Style_Track")
+ManaTrack/styles/fill = SubResource("Style_Mana")
+RechargeTrack/base_type = &"ProgressBar"
+RechargeTrack/styles/background = SubResource("Style_CooldownBase")
+RechargeTrack/styles/fill = SubResource("Style_CooldownFill")
+Logo/base_type = &"Label"
+Logo/colors/font_color = Color(1.000000, 0.819608, 0.596078, 1.000000)
+Logo/font_sizes/font_size = 17
+Location/base_type = &"Label"
+Location/colors/font_color = Color(0.952941, 0.917647, 0.850980, 1.000000)
+Location/font_sizes/font_size = 15
+Small/base_type = &"Label"
+Small/colors/font_color = Color(0.729412, 0.772549, 0.847059, 1.000000)
+Small/font_sizes/font_size = 12
+Puzzle/base_type = &"Label"
+Puzzle/colors/font_color = Color(0.909804, 0.745098, 0.525490, 1.000000)
+Puzzle/font_sizes/font_size = 12
+Effect/base_type = &"Label"
+Effect/colors/font_color = Color(0.788235, 0.662745, 0.980392, 1.000000)
+Effect/font_sizes/font_size = 12
+HealthLabel/base_type = &"Label"
+HealthLabel/colors/font_color = Color(0.949020, 0.694118, 0.709804, 1.000000)
+HealthLabel/font_sizes/font_size = 13
+ManaLabel/base_type = &"Label"
+ManaLabel/colors/font_color = Color(0.647059, 0.890196, 0.968627, 1.000000)
+ManaLabel/font_sizes/font_size = 13
+ResourceValue/base_type = &"Label"
+ResourceValue/colors/font_color = Color(0.960784, 0.933333, 0.894118, 1.000000)
+ResourceValue/font_sizes/font_size = 14
+Regen/base_type = &"Label"
+Regen/colors/font_color = Color(0.474510, 0.717647, 0.803922, 1.000000)
+Regen/font_sizes/font_size = 11
+SpellTitle/base_type = &"Label"
+SpellTitle/colors/font_color = Color(0.952941, 0.917647, 0.850980, 1.000000)
+SpellTitle/font_sizes/font_size = 15
+Binding/base_type = &"Label"
+Binding/colors/font_color = Color(0.945098, 0.796078, 0.607843, 1.000000)
+Binding/font_sizes/font_size = 10
+ManaCost/base_type = &"Label"
+ManaCost/colors/font_color = Color(0.650980, 0.862745, 0.949020, 1.000000)
+ManaCost/font_sizes/font_size = 12

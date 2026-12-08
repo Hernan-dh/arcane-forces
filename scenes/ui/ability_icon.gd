@@ -1,0 +1,33 @@
+extends Control
+
+enum Glyph { FROST, PULSE, MEND }
+
+@export var glyph := Glyph.FROST
+@export var ink := Color("#8ddff5")
+
+func _draw():
+	var center := size * 0.5
+	var frame := PackedVector2Array([
+		center + Vector2(0, -18), center + Vector2(17, -8), center + Vector2(17, 8),
+		center + Vector2(0, 18), center + Vector2(-17, 8), center + Vector2(-17, -8),
+		center + Vector2(0, -18),
+	])
+	draw_colored_polygon(frame, Color("#192c40"))
+	draw_polyline(frame, ink.darkened(0.55), 1.2, true)
+	match glyph:
+		Glyph.FROST:
+			var shard := PackedVector2Array([
+				center + Vector2(0, -11), center + Vector2(7, 1),
+				center + Vector2(0, 11), center + Vector2(-6, 1),
+			])
+			draw_colored_polygon(shard, ink.darkened(0.20))
+			draw_line(shard[0], shard[2], ink.lightened(0.48), 1.3, true)
+			draw_line(shard[3], shard[1], ink.lightened(0.30), 1.0, true)
+		Glyph.PULSE:
+			draw_arc(center, 9, 0.33, TAU - 0.32, 24, ink, 1.65, true)
+			draw_arc(center, 5.7, 3.5, TAU + 3.12, 20, ink.lightened(0.24), 1.3, true)
+			draw_circle(center, 2.0, ink)
+		Glyph.MEND:
+			draw_line(center + Vector2(-8, 0), center + Vector2(8, 0), ink, 3.0, true)
+			draw_line(center + Vector2(0, -8), center + Vector2(0, 8), ink, 3.0, true)
+			draw_circle(center + Vector2(8.0, -7.5), 1.35, ink.lightened(0.28))

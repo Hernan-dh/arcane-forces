@@ -8,10 +8,16 @@ const Projectile = preload("res://scenes/combat/projectile.gd")
 const Queries = preload("res://scenes/combat/combat_queries.gd")
 const Layers = preload("res://physics/layers.gd")
 
+enum Spell { FROST_BOLT, PULSE, MEND }
+enum CastState { READY, COOLDOWN, LOW_MANA, HEALTH_FULL, UNAVAILABLE }
+
 @export var bolt_scene: PackedScene = preload("res://scenes/combat/frost_bolt.tscn")
 @export var pulse_cooldown := 0.6
 @export var bolt_cooldown := 0.4
 @export var mend_cooldown := 5.0
+@export_range(0, 100, 1, "or_greater") var bolt_mana_cost := 12
+@export_range(0, 100, 1, "or_greater") var pulse_mana_cost := 24
+@export_range(0, 100, 1, "or_greater") var mend_mana_cost := 30
 @export var mend_amount := 2
 @export var prop_impulse := 24.0
 
@@ -23,8 +29,42 @@ var attack_flash := 0.0
 @onready var pulse: AreaDamage = $Pulse
 @onready var projectiles: Node3D = $Projectiles
 
+func mana_cost(spell: Spell) -> int:
+	match spell:
+		Spell.FROST_BOLT: return bolt_mana_cost
+		Spell.PULSE: return pulse_mana_cost
+		Spell.MEND: return mend_mana_cost
+	return 0
+
+func cooldown_duration(spell: Spell) -> float:
+	match spell:
+		Spell.FROST_BOLT: return bolt_cooldown
+		Spell.PULSE: return pulse_cooldown
+		Spell.MEND: return mend_cooldown
+	return 0.0
+
+func cooldown_left(spell: Spell) -> float:
+	match spell:
+		Spell.FROST_BOLT: return bolt_time_left
+		Spell.PULSE: return pulse_time_left
+		Spell.MEND: return mend_time_left
+	return 0.0
+
+func cast_state(player: Mage, spell: Spell) -> CastState:
+	if player.vitals.health <= 0 or (spell == Spell.FROST_BOLT and bolt_scene == null):
+		return CastState.UNAVAILABLE
+	if spell == Spell.MEND and mend_amount <= 0:
+		return CastState.UNAVAILABLE
+	if cooldown_left(spell) > 0.0:
+		return CastState.COOLDOWN
+	if spell == Spell.MEND and player.vitals.health >= player.vitals.max_health:
+		return CastState.HEALTH_FULL
+	if not player.mana.can_spend(mana_cost(spell)):
+		return CastState.LOW_MANA
+	return CastState.READY
+
 func cast_pulse(player: Mage):
-	if pulse_time_left > 0.0:
+	if cast_state(player, Spell.PULSE) != CastState.READY or not player.mana.spend(pulse_mana_cost):
 		return
 	pulse_time_left = pulse_cooldown
 	attack_flash = 0.18
@@ -34,12 +74,15 @@ func cast_pulse(player: Mage):
 	_show_ring(player.global_position, pulse.radius, Color(0.84, 0.50, 1.0, 0.85))
 
 func cast_bolt(player: Mage):
-	if bolt_time_left > 0.0 or bolt_scene == null:
+	if cast_state(player, Spell.FROST_BOLT) != CastState.READY:
 		return
 	var instance := bolt_scene.instantiate()
 	if not instance is Projectile:
 		instance.free()
 		push_error("The bolt scene needs a projectile.gd root.")
+		return
+	if not player.mana.spend(bolt_mana_cost):
+		instance.free()
 		return
 	var bolt := instance as Projectile
 	bolt_time_left = bolt_cooldown
@@ -48,8 +91,9 @@ func cast_bolt(player: Mage):
 	bolt.launch(player.vitals.hit_center(), player.global_basis.z, player.vitals)
 
 func cast_mend(player: Mage):
-	if mend_time_left > 0.0 or player.vitals.heal(mend_amount) == 0:
+	if cast_state(player, Spell.MEND) != CastState.READY or not player.mana.spend(mend_mana_cost):
 		return
+	player.vitals.heal(mend_amount)
 	mend_time_left = mend_cooldown
 	_show_ring(player.global_position, 1.12, Color(0.38, 0.95, 0.55, 0.9))
 
