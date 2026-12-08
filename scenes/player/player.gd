@@ -1,5 +1,7 @@
 extends "res://physics/character_motion.gd"
 
+const Combatant = preload("res://scenes/combat/combatant.gd")
+
 @export var move_speed := 4.0
 @export var aim_dead_zone := 0.18
 
@@ -9,6 +11,7 @@ var aim_cursor := Vector2(-1, -1)
 @onready var visuals: Node3D = $Visuals
 @onready var left_leg: Node3D = $Visuals/LegLeft
 @onready var right_leg: Node3D = $Visuals/LegRight
+@onready var vitals: Combatant = $Combatant
 
 func _ready():
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS)
@@ -27,7 +30,8 @@ func move(delta: float, view_basis: Basis):
 	var right := Vector3(view_basis.x.x, 0, view_basis.x.z).normalized()
 	var down := Vector3(view_basis.z.x, 0, view_basis.z.z).normalized()
 	var start := global_position
-	move_with_gravity((right * movement.x + down * movement.y) * move_speed, delta)
+	var speed := move_speed * vitals.effects.movement_multiplier
+	move_with_gravity((right * movement.x + down * movement.y) * speed, delta)
 	var displacement := global_position - start
 	var moved := Vector2(displacement.x, displacement.z).length()
 	walk_phase += moved * 3.0

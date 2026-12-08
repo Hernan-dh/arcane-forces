@@ -29,4 +29,12 @@ theme_override_colors/font_color = Color(0.827451, 0.84705883, 0.9019608, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 0.87)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
-text = "WASD / arrows to move   |   Mouse to aim   |   Space to pulse   |   E to attune   |   R to return"
+text = "WASD / arrows: Move   |   LMB: Frost Bolt   |   Space: Pulse   |   Q: Mend   |   E: Attune   |   R: Return"
+
+[node name="CombatStatus" type="Label" parent="."]
+offset_left = 30.0
+offset_top = 99.0
+theme_override_colors/font_color = Color(0.72, 0.9, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 0.87)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 13

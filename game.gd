@@ -8,6 +8,8 @@ const GameHUD = preload("res://scenes/ui/game_hud.gd")
 
 var return_requested := false
 var pulse_requested := false
+var bolt_requested := false
+var mend_requested := false
 
 @onready var ruins: FloatingSanctum = $FloatingSanctum
 @onready var hero: Mage = $Spawn/Mage
@@ -19,7 +21,7 @@ var pulse_requested := false
 func _ready():
 	camera.follow(hero)
 	ruins.track_player(hero)
-	combat.player_defeated.connect(return_to_sanctum)
+	hero.vitals.defeated.connect(return_to_sanctum)
 	update_hud()
 
 func _physics_process(delta: float):
@@ -31,7 +33,13 @@ func _physics_process(delta: float):
 	hero.aim_at_cursor(camera)
 	if pulse_requested:
 		pulse_requested = false
-		combat.cast_pulse(hero.global_position)
+		combat.cast_pulse(hero)
+	if bolt_requested:
+		bolt_requested = false
+		combat.cast_bolt(hero)
+	if mend_requested:
+		mend_requested = false
+		combat.cast_mend(hero)
 	combat.advance(hero, delta)
 	update_hud()
 
@@ -43,16 +51,24 @@ func _unhandled_key_input(event: InputEvent):
 			return_requested = true
 		KEY_SPACE:
 			pulse_requested = true
+		KEY_Q:
+			mend_requested = true
 		KEY_E:
 			ruins.try_attune(hero.global_position)
+
+func _unhandled_input(event: InputEvent):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		hero.aim_cursor = event.position
+		bolt_requested = true
 
 func return_to_sanctum():
 	hero.teleport_to(spawn.global_position)
 	camera.snap_to_target()
-	combat.restore_health()
+	hero.vitals.reset()
 
 func update_hud():
 	hud.display_status(
-		ruins.area_name(hero.global_position), combat.health, ruins.attuned_count,
+		ruins.area_name(hero.global_position), hero.vitals.health, hero.vitals.max_health, ruins.attuned_count,
 		ruins.obelisk_count()
 	)
+	hud.display_combat(combat.mend_time_left, hero.vitals.effects.labels())

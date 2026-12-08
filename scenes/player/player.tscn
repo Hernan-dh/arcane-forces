@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/combatant.tscn" id="Combatant"]
+[ext_resource type="Resource" path="res://scenes/combat/ward.tres" id="Ward"]
+
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="Script_behaviour"]
 
 [ext_resource type="Material" path="res://assets/materials/dark.tres" id="1_gmlin"]
@@ -362,3 +365,7 @@ mesh = SubResource("BoxMesh_1u1sw")
 [node name="BodyCollision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("Shape_body")
+
+[node name="Combatant" parent="." instance=ExtResource("Combatant")]
+team = 1
+protection_on_hit = ExtResource("Ward")

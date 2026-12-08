@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/status_effect.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+key = &"frost"
+display_name = "Chilled"
+duration = 2.5
+movement_multiplier = 0.48
