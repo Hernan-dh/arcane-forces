@@ -18,6 +18,7 @@ var pulse_requested := false
 
 func _ready():
 	camera.follow(hero)
+	ruins.track_player(hero)
 	combat.player_defeated.connect(return_to_sanctum)
 	update_hud()
 

@@ -1,4 +1,7 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/weathered_stone.gdshader" id="1"]
 
 [resource]
-albedo_color = Color(0.46666667, 0.4392157, 0.5019608, 1)
+shader = ExtResource("1")
+shader_parameter/stone_color = Color(0.50, 0.43, 0.44, 1)

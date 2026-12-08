@@ -1,9 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/purple.tres" id="1_40k24"]
+[ext_resource type="Shader" path="res://assets/shaders/sky_portal.gdshader" id="WardShader"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_i6fd5"]
-size = Vector3(3, 2.6, 0.2)
+[sub_resource type="ShaderMaterial" id="Material_ward"]
+shader = ExtResource("WardShader")
+shader_parameter/barrier = true
+
+[sub_resource type="QuadMesh" id="Mesh_ward"]
+size = Vector2(3, 2.6)
 
 [sub_resource type="BoxShape3D" id="Shape_barrier"]
 size = Vector3(3, 2.6, 0.2)
@@ -13,8 +17,8 @@ collision_mask = 0
 
 [node name="_MeshInstance3D_1187" type="MeshInstance3D" parent="." unique_id=629235725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-material_override = ExtResource("1_40k24")
-mesh = SubResource("BoxMesh_i6fd5")
+material_override = SubResource("Material_ward")
+mesh = SubResource("Mesh_ward")
 
 [node name="Barrier" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.3, 0)

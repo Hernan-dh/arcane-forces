@@ -9,6 +9,8 @@ script = ExtResource("1")
 offset_left = 28.0
 offset_top = 22.0
 theme_override_colors/font_color = Color(1, 0.81960785, 0.5411765, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 0.87)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 27
 text = "ARCANE FORCES"
 
@@ -16,11 +18,15 @@ text = "ARCANE FORCES"
 offset_left = 30.0
 offset_top = 57.0
 theme_override_colors/font_color = Color(0.827451, 0.84705883, 0.9019608, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 0.87)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
 
 [node name="Controls" type="Label" parent="."]
 offset_left = 30.0
 offset_top = 78.0
 theme_override_colors/font_color = Color(0.827451, 0.84705883, 0.9019608, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 0.87)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
 text = "WASD / arrows to move   |   Mouse to aim   |   Space to pulse   |   E to attune   |   R to return"

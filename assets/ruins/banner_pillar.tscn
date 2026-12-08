@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://assets/shaders/ruin_banner.gdshader" id="BannerShader"]
+
 [ext_resource type="Material" path="res://assets/materials/stone_0.tres" id="1_71tps"]
 [ext_resource type="Material" path="res://assets/materials/stone_1.tres" id="2_nndss"]
 [ext_resource type="Material" path="res://assets/materials/stone_2.tres" id="3_m5uqp"]
 [ext_resource type="Material" path="res://assets/materials/stone_3.tres" id="4_yvux2"]
 [ext_resource type="Material" path="res://assets/materials/moss.tres" id="5_bn5qp"]
-[ext_resource type="Material" path="res://assets/materials/red.tres" id="6_cibtt"]
-[ext_resource type="Material" path="res://assets/materials/gold.tres" id="7_rd46p"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_02ava"]
 size = Vector3(1.1, 0.6, 1.1)
@@ -26,11 +26,13 @@ size = Vector3(1.05, 0.32, 1.05)
 [sub_resource type="BoxMesh" id="BoxMesh_knsg0"]
 size = Vector3(0.7, 0.08, 0.7)
 
-[sub_resource type="BoxMesh" id="BoxMesh_vppmx"]
-size = Vector3(0.48, 1.15, 0.045)
+[sub_resource type="ShaderMaterial" id="Material_banner"]
+shader = ExtResource("BannerShader")
 
-[sub_resource type="BoxMesh" id="BoxMesh_tr8uo"]
-size = Vector3(0.06, 0.65, 0.025)
+[sub_resource type="QuadMesh" id="Mesh_banner"]
+material = SubResource("Material_banner")
+size = Vector2(0.63, 1.67)
+subdivide_height = 17
 
 [sub_resource type="BoxShape3D" id="Shape_Base"]
 size = Vector3(1.1, 0.6, 1.1)
@@ -74,16 +76,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.73, 0)
 material_override = ExtResource("5_bn5qp")
 mesh = SubResource("BoxMesh_knsg0")
 
-[node name="_MeshInstance3D_1273" type="MeshInstance3D" parent="." unique_id=698958860]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.405)
-material_override = ExtResource("6_cibtt")
-mesh = SubResource("BoxMesh_vppmx")
-
-[node name="_MeshInstance3D_1274" type="MeshInstance3D" parent="." unique_id=654576100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.44)
-material_override = ExtResource("7_rd46p")
-mesh = SubResource("BoxMesh_tr8uo")
-
 [node name="BaseCollision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.3, 0)
 shape = SubResource("Shape_Base")
@@ -95,3 +87,8 @@ shape = SubResource("Shape_Shaft")
 [node name="CapitalCollision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 2.55, 0)
 shape = SubResource("Shape_Capital")
+
+[node name="CrimsonStandard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.44, 0.468)
+cast_shadow = 0
+mesh = SubResource("Mesh_banner")
