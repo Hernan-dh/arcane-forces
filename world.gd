@@ -192,27 +192,65 @@ func tree(p: Vector3):
 
 func build_hero():
  hero = Node3D.new()
+ hero.name = "Mage"
  hero.position = Vector3(0,0,4.5)
  add_child(hero)
- var cloth = mat(Color('9a3049'))
- var skin = mat(Color('d6ad83'))
- cylinder(hero, Vector3(0,0.5,0), 0.27, 0.65, cloth, 6)
- cylinder(hero, Vector3(0,1.05,0), 0.3, 0.45, dark, 6)
- var hood = MeshInstance3D.new()
+ var cloth = mat(Color('8d243d'))
+ var trim = mat(Color('e4a13c'))
+ var scarf = mat(Color('e6c79b'))
+ var leather = mat(Color('734a39'))
+ var pants = mat(Color('302c40'))
+ # Separate limbs support a small procedural walk cycle.
+ for side in [-1,1]:
+  var leg = Node3D.new()
+  leg.name = 'LegLeft' if side < 0 else 'LegRight'
+  leg.position = Vector3(side*0.16,0.53,0)
+  hero.add_child(leg)
+  box(leg, Vector3(0,-0.15,0), Vector3(0.22,0.38,0.24), pants)
+  box(leg, Vector3(0,-0.37,0.07), Vector3(0.26,0.24,0.4), leather)
+  box(leg, Vector3(0,-0.27,0.16), Vector3(0.24,0.045,0.06), trim)
+ cylinder(hero, Vector3(0,0.79,0), 0.3, 0.58, leather, 6)
+ box(hero, Vector3(0,0.72,0.04), Vector3(0.64,0.12,0.53), dark)
+ box(hero, Vector3(0,0.72,0.32), Vector3(0.19,0.16,0.04), trim)
+ box(hero, Vector3(0,0.72,0.35), Vector3(0.11,0.08,0.02), leather)
+ box(hero, Vector3(-0.24,0.6,0.3), Vector3(0.17,0.23,0.13), leather)
+ # Broad tapered cape, hanging behind the body.
+ var cape = box(hero, Vector3(0,0.73,-0.28), Vector3(0.74,0.92,0.12), cloth)
+ cape.rotation.x = -0.14
+ box(hero, Vector3(0,0.28,-0.35), Vector3(0.76,0.055,0.13), trim)
+ for side in [-1,1]:
+  box(hero, Vector3(side*0.36,0.72,-0.29), Vector3(0.045,0.88,0.14), trim)
+  box(hero, Vector3(side*0.36,1.02,0), Vector3(0.22,0.24,0.34), cloth)
+  box(hero, Vector3(side*0.4,0.85,0.13), Vector3(0.18,0.28,0.2), leather)
+ # Faceted hood surrounding a completely dark face.
+ cylinder(hero, Vector3(0,1.42,0), 0.4, 0.52, cloth, 6)
+ var peak = MeshInstance3D.new()
  var cone = CylinderMesh.new()
- cone.top_radius = 0
- cone.bottom_radius = 0.44
- cone.height = 0.65
+ cone.top_radius = 0.04
+ cone.bottom_radius = 0.4
+ cone.height = 0.42
  cone.radial_segments = 6
- hood.mesh = cone
- hood.position = Vector3(0,1.45,0)
- hood.material_override = cloth
- hero.add_child(hood)
- box(hero, Vector3(0,0.82,0.27), Vector3(0.52,0.14,0.12), skin)
- box(hero, Vector3(-0.12,1.12,0.29), Vector3(0.07,0.12,0.04), gold)
- box(hero, Vector3(0.12,1.12,0.29), Vector3(0.07,0.12,0.04), gold)
- box(hero, Vector3(0.48,0.75,0), Vector3(0.09,1.5,0.09), stone[0])
- gem(hero, Vector3(0.48,1.58,0), Vector3(0.25,0.4,0.25), cyan)
+ peak.mesh = cone
+ peak.position = Vector3(-0.04,1.85,-0.04)
+ peak.rotation.z = 0.17
+ peak.material_override = cloth
+ hero.add_child(peak)
+ box(hero, Vector3(0,1.42,0.355), Vector3(0.51,0.39,0.045), dark)
+ for side in [-1,1]:
+  var edge = box(hero, Vector3(side*0.28,1.44,0.37), Vector3(0.045,0.48,0.06), trim)
+  edge.rotation.z = -side*0.25
+  box(hero, Vector3(side*0.115,1.44,0.39), Vector3(0.055,0.13,0.025), gold)
+ box(hero, Vector3(0,1.14,0.11), Vector3(0.69,0.22,0.59), scarf)
+ var tail = box(hero, Vector3(-0.17,1.02,0.34), Vector3(0.3,0.25,0.08), scarf)
+ tail.rotation.z = -0.3
+ # Crooked staff with a gold crescent surrounding its floating crystal.
+ box(hero, Vector3(0.56,0.88,0.17), Vector3(0.08,1.73,0.08), leather)
+ for i in range(8):
+  var angle = deg_to_rad(45+i*38)
+  var part = box(hero, Vector3(0.56+cos(angle)*0.26,1.93+sin(angle)*0.26,0.17), Vector3(0.16,0.09,0.1), trim)
+  part.rotation.z = angle+PI/2
+ gem(hero, Vector3(0.56,1.93,0.17), Vector3(0.2,0.43,0.2), cyan)
+ box(hero, Vector3(0.56,0.95,0.17), Vector3(0.15,0.12,0.16), leather)
 
 func build_ui():
  var layer = CanvasLayer.new()
@@ -247,3 +285,8 @@ func _process(delta):
    hero.position = next
   hero.rotation.y = atan2(direction.x,direction.z)
 
+
+ # Animate legs while walking and settle them when idle.
+ var stride = sin(time*12.0)*0.4 if input.length() > 0 else 0.0
+ hero.get_node('LegLeft').rotation.x = stride
+ hero.get_node('LegRight').rotation.x = -stride
