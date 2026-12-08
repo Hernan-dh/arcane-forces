@@ -16,6 +16,9 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 @onready var obelisks: Label = %Obelisks
 @onready var controls: Label = %Controls
 @onready var effects: Label = %Effects
+@onready var relics: Label = %Relics
+@onready var interaction: Label = %Interaction
+@onready var discovery: Label = %Discovery
 @onready var health_value: Label = %HealthValue
 @onready var mana_value: Label = %ManaValue
 @onready var mana_regen: Label = %Regen
@@ -61,7 +64,7 @@ func display(area: String, attuned: int, total_obelisks: int, player: Mage, cast
 	status.text = area
 	if training_summary.is_empty():
 		obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
-		controls.text = "WASD / arrows: Move  ·  E: Attune  ·  R: Return"
+		controls.text = "WASD / arrows: Move  ·  E: Interact  ·  R: Return"
 	else:
 		obelisks.text = training_summary
 		controls.text = "T: Reset drill  ·  R: Return to sanctum"
@@ -81,6 +84,14 @@ func display(area: String, attuned: int, total_obelisks: int, player: Mage, cast
 
 	for slot in slots:
 		slot.display(caster, aim)
+
+func display_exploration(prompt: String, notice: String, found: int, total: int, in_training: bool):
+	relics.visible = not in_training and total > 0
+	relics.text = "Relics %d / %d" % [found, total]
+	interaction.visible = not in_training and not prompt.is_empty()
+	interaction.text = prompt
+	discovery.visible = not in_training and not notice.is_empty()
+	discovery.text = notice
 
 func _set_health(current: int, maximum: int):
 	health_track.max_value = maximum

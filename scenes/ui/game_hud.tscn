@@ -51,13 +51,33 @@ text = "Obelisks 0 / 3"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Small"
-text = "WASD / arrows: Move  ·  E: Attune  ·  R: Return"
+text = "WASD / arrows: Move  ·  E: Interact  ·  R: Return"
 
 [node name="Effects" type="Label" parent="Root/LocationPanel/Readout"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"Effect"
+
+[node name="Relics" type="Label" parent="Root/LocationPanel/Readout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Small"
+
+[node name="Interaction" type="Label" parent="Root/LocationPanel/Readout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Puzzle"
+autowrap_mode = 2
+
+[node name="Discovery" type="Label" parent="Root/LocationPanel/Readout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Effect"
+autowrap_mode = 2
 
 [node name="BookButton" type="Button" parent="Root/LocationPanel/Readout"]
 unique_name_in_owner = true

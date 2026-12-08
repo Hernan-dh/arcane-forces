@@ -36,6 +36,8 @@ func build(tiles: Dictionary[Vector2i, bool]):
 	_add_coast_fall(tiles, Vector2i(-8, 8), Vector2i.DOWN, 2.45, 11.5)
 	_add_coast_fall(tiles, Vector2i(-33, 17), Vector2i.DOWN, 3.5, 14.0)
 	_add_coast_fall(tiles, Vector2i(29, 37), Vector2i.DOWN, 3.8, 13.8)
+	_add_coast_fall(tiles, Vector2i(36, 49), Vector2i.DOWN, 2.55, 13.2)
+	_add_fall(Vector3(32.5, 2.73, 37.73), 3.15, 4.6, PI)
 	_add_coast_fall(tiles, Vector2i(41, 26), Vector2i.RIGHT, 2.4, 14.8)
 	_add_coast_fall(tiles, Vector2i(40, 3), Vector2i.RIGHT, 2.55, 12.8)
 	_add_coast_fall(tiles, Vector2i(39, -26), Vector2i.RIGHT, 2.8, 14.0)
@@ -274,6 +276,8 @@ func _build_magic():
 	_add_inlay(Vector3(-5, 0.017, -29), 4.6, Color("#d08ce8"), false)
 	_add_inlay(Layout.HOLLOW + Vector3.UP * 0.016, 3.6, Color("#78ddd0"), false)
 	_add_inlay(Layout.VAULT + Vector3.UP * 0.016, 5.0, Color("#f4aa64"), false)
+	_add_inlay(Layout.VEIL + Vector3.UP * 0.016, 5.1, Color("#72dbd0"), false)
+	_add_inlay(Vector3(34.45, 0.014, 2.55), 1.52, Color("#f4b875"), true)
 
 	for direction: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var foot := direction * 3.82
@@ -293,6 +297,7 @@ func _build_magic():
 	_light(Layout.PORTAL + Vector3(0, 2.1, -1.62), Color("#b77bff"), 1.85, 5.4)
 	_light(Layout.HOLLOW + Vector3.UP * 1.65, Color("#59d6d3"), 1.7, 5.1)
 	_light(Layout.VAULT + Vector3.UP * 1.65, Color("#ffa14c"), 1.65, 5.1)
+	_light(Layout.VEIL + Vector3(0, 1.8, 1.45), Color("#60d7da"), 2.0, 5.6)
 	_light(Vector3(-23, 1.6, 0), Color("#ef975a"), 1.25, 5.4)
 
 func _add_lantern(point: Vector3):

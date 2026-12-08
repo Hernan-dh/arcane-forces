@@ -21,6 +21,7 @@ class CastInput:
 var return_requested := false
 var _training_reset_requested := false
 var _recovery_requested := false
+var _interact_requested := false
 var _last_floor_was_training := false
 var _cast_inputs: Array[CastInput] = []
 var _channel_action: StringName
@@ -46,6 +47,7 @@ func _ready():
 	combat.spells.payload_released.connect(hero.visuals.release_cast)
 	combat.spells.cast_finished.connect(hero.visuals.finish_cast)
 	combat.spells.cast_finished.connect(_clear_channel_input)
+	ruins.exploration.configure(hero)
 	hud.bind_resources(hero)
 	hud.bind_loadout(combat.abilities)
 	hud.spellbook.opened.connect(_on_spellbook_opened)
@@ -61,7 +63,7 @@ func _build_terrain_routes():
 		cells[ledges.cell_at(training.layout.to_global(center))] = true
 	# Join the bridge and court before outlining so the shared seam stays open.
 	ledges.build(cells)
-	navigation.configure(cells, ruins.gate_barrier)
+	navigation.configure(cells, ruins.gate_barrier, ruins.exploration.gate_shapes())
 
 func _physics_process(delta: float):
 	navigation.advance(delta)
@@ -74,6 +76,12 @@ func _physics_process(delta: float):
 	else:
 		hero.move(delta, camera.global_basis)
 	hero.aim_at_cursor(camera)
+	if _interact_requested:
+		_interact_requested = false
+		if training.near_reset_rune(hero.global_position):
+			_reset_training()
+		elif not ruins.exploration.interact():
+			ruins.try_attune(hero.global_position)
 
 	var spells := combat.spells
 	var in_training := training.contains(hero.global_position)
@@ -103,6 +111,7 @@ func _physics_process(delta: float):
 			_channel_action = input.action
 	_cast_inputs.clear()
 	combat.advance(hero.vitals, delta, navigation)
+	ruins.exploration.advance(delta, combat.projectiles, navigation)
 	if in_training:
 		training.encounter.advance(hero.vitals, delta, navigation)
 
@@ -121,10 +130,7 @@ func _unhandled_input(event: InputEvent):
 				_training_reset_requested = training.contains(hero.global_position)
 				return
 			KEY_E:
-				if training.near_reset_rune(hero.global_position):
-					_training_reset_requested = true
-				else:
-					ruins.try_attune(hero.global_position)
+				_interact_requested = true
 				return
 	if event is InputEventMouseButton:
 		hero.aim_cursor = event.position
@@ -151,6 +157,7 @@ func _clear_channel_input():
 
 func _on_spellbook_opened():
 	_cast_inputs.clear()
+	_interact_requested = false
 	var spell := combat.spells.active
 	if spell != null and spell.is_channeled():
 		combat.spells.cancel()
@@ -159,6 +166,7 @@ func return_to_sanctum():
 	_last_floor_was_training = false
 	combat.spells.cancel()
 	combat.clear_pursuit()
+	ruins.exploration.abandon_trials()
 	_restore_player(spawn.global_position)
 
 func _reset_training():
@@ -181,6 +189,7 @@ func _restore_player(point: Vector3):
 	return_requested = false
 	_training_reset_requested = false
 	_recovery_requested = false
+	_interact_requested = false
 	_cast_inputs.clear()
 	hero.teleport_to(point)
 	camera.snap_to_target()
@@ -192,3 +201,5 @@ func update_hud():
 	var area := "Spell training court" if in_training else ruins.area_name(hero.global_position)
 	var summary := training.encounter.summary() if in_training else ""
 	hud.display(area, ruins.attuned_count, ruins.obelisk_count(), hero, combat.spells, _live_aim, summary)
+	var explore := ruins.exploration
+	hud.display_exploration(explore.prompt, explore.notice, explore.collected, explore.treasure_total(), in_training)

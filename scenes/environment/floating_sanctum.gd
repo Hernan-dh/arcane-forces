@@ -3,6 +3,7 @@ extends Node3D
 const Geometry = preload("res://assets/ruins/geometry.gd")
 const Layout = preload("res://scenes/environment/ruins_layout.gd")
 const SanctumArt = preload("res://scenes/environment/sanctum_art.gd")
+const Exploration = preload("res://scenes/exploration/exploration.gd")
 const Maple = preload("res://assets/ruins/red_tree.gd")
 const LOWER_STONE = preload("res://assets/materials/stone_0.tres")
 const UPPER_STONE = preload("res://assets/materials/stone_2.tres")
@@ -19,6 +20,7 @@ var crystal_time := 0.0
 @onready var obelisks: Node3D = $Obelisks
 @onready var terrain: StaticBody3D = $Terrain
 @onready var art: SanctumArt = $SanctumArt
+@onready var exploration: Exploration = $Exploration
 
 func _ready():
 	tiles = Layout.generate()
@@ -140,9 +142,11 @@ func obelisk_count() -> int:
 func area_name(world_point: Vector3) -> String:
 	var point := to_local(world_point)
 	if point.distance_squared_to(Layout.HOLLOW) < 16.0:
-		return "Hidden grove · Maple Hollow"
+		return "Root Chapel · Maple Hollow"
 	if point.distance_squared_to(Layout.VAULT) < 20.0:
 		return "Hidden ruin · Relic Court"
+	if point.distance_squared_to(Layout.VEIL) < 24.0:
+		return "Veiled Sanctuary"
 	if point.distance_squared_to(Layout.PORTAL) < 6.25:
 		return "Sky portal reached"
 	if point.x > 15.0 and point.z < -16.0:

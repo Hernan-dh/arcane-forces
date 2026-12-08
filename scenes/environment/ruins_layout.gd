@@ -7,6 +7,7 @@ const PORTAL := Vector3(30, 0, -29)
 const GATE := Vector3(0, 0, -13)
 const HOLLOW := Vector3(-44, 0, -11)
 const VAULT := Vector3(10, 0, -44)
+const VEIL := Vector3(35, 0, 44)
 
 # Each entry defines the center and radii of one shelf, before shoreline erosion.
 const SHELVES := [
@@ -23,6 +24,7 @@ const SHELVES := [
 	[Vector2(29, 32), Vector2(10.8, 5.25)],
 	[Vector2(-44, -11), Vector2(5.5, 5.7)],
 	[Vector2(10, -44), Vector2(6.6, 5.4)],
+	[Vector2(35, 44), Vector2(6.1, 5.4)],
 ]
 # Broad stone approaches and loops. Widths are radii, in world units.
 const CAUSEWAYS := [
@@ -37,6 +39,7 @@ const CAUSEWAYS := [
 	[Vector2(-17, -16), Vector2(-10, -22), 3.65],
 	[Vector2(-36, -4), Vector2(-41, -8), 1.9],
 	[Vector2(5, -36), Vector2(8, -41), 1.9],
+	[Vector2(31, 35), Vector2(34, 42), 1.78],
 ]
 # Footpaths cross the ground shelves and branch away from the paved routes.
 const TRAILS := [
@@ -84,6 +87,8 @@ static func surface_at(cell: Vector2i) -> Ground:
 	if Vector2(27, 0).distance_to(point) < 11.5 or Vector2(-2, -27).distance_to(point) < 10.9:
 		return Ground.STONE
 	if Vector2(29, -27).distance_to(point) < 8.9 or Vector2(10, -44).distance_to(point) < 4.2:
+		return Ground.STONE
+	if Vector2(VEIL.x, VEIL.z).distance_to(point) < 4.9 or Vector2(HOLLOW.x, HOLLOW.z).distance_to(point) < 3.5:
 		return Ground.STONE
 	if on_route(point, CAUSEWAYS):
 		return Ground.STONE

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/exploration/relic_chest.gd" id="Chest"]
+[ext_resource type="Script" path="res://scenes/exploration/use_point.gd" id="Use"]
+
+[sub_resource type="BoxShape3D" id="Hull"]
+size = Vector3(1.08, 0.67, 0.74)
+
+[node name="RelicChest" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("Chest")
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.335, 0)
+shape = SubResource("Hull")
+
+[node name="Lid" type="Node3D" parent="."]
+position = Vector3(0, 0.43, -0.32)
+
+[node name="Gleam" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.65, 0.05)
+light_energy = 2.15
+omni_range = 3.2
+
+[node name="UsePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.64, 0)
+script = ExtResource("Use")
+prompt = "Open chest"

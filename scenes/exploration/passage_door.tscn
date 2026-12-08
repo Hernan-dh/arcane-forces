@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/exploration/passage_door.gd" id="Door"]
+
+[node name="PassageDoor" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("Door")
+
+[node name="Barrier" type="CollisionShape3D" parent="."]
+
+[node name="Slab" type="Node3D" parent="."]

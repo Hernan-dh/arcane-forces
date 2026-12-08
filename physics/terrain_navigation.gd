@@ -17,8 +17,7 @@ var _tiles: Dictionary[Vector2i, bool] = {}
 var _points: Dictionary[Vector2i, int] = {}
 var _blocked: Dictionary[int, bool] = {}
 var _graph := AStar3D.new()
-var _gate: StaticBody3D
-var _gate_shape: CollisionShape3D
+var _gates: Array[CollisionShape3D] = []
 var _probe := PhysicsShapeQueryParameters3D.new()
 var _sweep := PhysicsShapeQueryParameters3D.new()
 var _actor_sweep := PhysicsShapeQueryParameters3D.new()
@@ -26,10 +25,12 @@ var _space: PhysicsDirectSpaceState3D
 var _refresh_left := 0.0
 var _built := false
 
-func configure(tiles: Dictionary[Vector2i, bool], gate_shape: CollisionShape3D = null):
+func configure(tiles: Dictionary[Vector2i, bool], gate_shape: CollisionShape3D = null,
+		passages: Array[CollisionShape3D] = []):
 	_tiles = tiles.duplicate()
-	_gate_shape = gate_shape
-	_gate = gate_shape.get_parent() as StaticBody3D if gate_shape != null else null
+	_gates = passages.duplicate()
+	if gate_shape != null:
+		_gates.append(gate_shape)
 
 func advance(delta: float):
 	_space = get_world_3d().direct_space_state
@@ -67,10 +68,13 @@ func _build():
 	_probe.collision_mask = STATIC_MASK
 	_sweep.shape = capsule
 	_sweep.collision_mask = STATIC_MASK
-	# The rune gate is tracked as a movable obstruction so opening it reconnects the route.
-	if is_instance_valid(_gate):
-		_probe.exclude = [_gate.get_rid()]
-		_sweep.exclude = _probe.exclude
+	# Doors are dynamic obstructions. Their open floors belong to the static graph.
+	var doors: Array[RID] = []
+	for gate in _gates:
+		if is_instance_valid(gate):
+			doors.append((gate.get_parent() as StaticBody3D).get_rid())
+	_probe.exclude = doors
+	_sweep.exclude = doors
 	_graph.reserve_space(_tiles.size() * 4)
 	for tile: Vector2i in _tiles:
 		for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
@@ -151,8 +155,9 @@ func _nearest_cell(local_point: Vector3) -> Vector2i:
 
 func _update_obstacles():
 	var blocked: Dictionary[int, bool] = {}
-	if is_instance_valid(_gate_shape):
-		_sample_obstacle(_gate_shape, blocked)
+	for gate in _gates:
+		if is_instance_valid(gate):
+			_sample_obstacle(gate, blocked)
 	for node in get_tree().get_nodes_in_group("navigation_props"):
 		var prop := node as RigidBody3D
 		if prop == null or prop.is_queued_for_deletion() or prop.get_world_3d() != get_world_3d():

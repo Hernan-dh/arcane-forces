@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/environment/floating_sanctum.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/exploration/exploration.tscn" id="Exploration"]
 [ext_resource type="PackedScene" path="res://assets/ruins/obelisk.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://assets/ruins/rune_gate.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://assets/ruins/banner_pillar.tscn" id="Pillar"]
@@ -53,6 +54,8 @@ light_energy = 0.15
 
 [node name="SanctumArt" type="Node3D" parent="."]
 script = ExtResource("Art")
+
+[node name="Exploration" parent="." instance=ExtResource("Exploration")]
 
 [node name="Terrain" type="StaticBody3D" parent="."]
 collision_mask = 0
@@ -458,7 +461,7 @@ seed_value = 3081
 [node name="Tree29" parent="Crimsonwood" instance=ExtResource("Tree")]
 position = Vector3(-44.4, 0, -8.15)
 rotation = Vector3(0, 0.348, 0)
-scale = Vector3(1.02, 1.02, 1.02)
+scale = Vector3(0.84, 0.84, 0.84)
 seed_value = 3188
 
 [node name="Tree30" parent="Crimsonwood" instance=ExtResource("Tree")]
@@ -468,9 +471,9 @@ scale = Vector3(1.25, 1.25, 1.25)
 seed_value = 3295
 
 [node name="Tree31" parent="Crimsonwood" instance=ExtResource("Tree")]
-position = Vector3(-42, 0, -13.6)
+position = Vector3(-41.45, 0, -12.74)
 rotation = Vector3(0, 2.168, 0)
-scale = Vector3(1, 1, 1)
+scale = Vector3(0.94, 0.94, 0.94)
 seed_value = 3402
 
 [node name="OvergrownArch1" parent="Crimsonwood" instance=ExtResource("Arch")]
@@ -795,7 +798,7 @@ courses = PackedInt32Array(1, 2, 2, 1)
 weather_seed = 250
 
 [node name="ShoreWall3" parent="Lakeshore" instance=ExtResource("Wall")]
-position = Vector3(34.95, 0, 35.1)
+position = Vector3(35.75, 0, 35.1)
 rotation = Vector3(0, 0.150, 0)
 courses = PackedInt32Array(1, 2, 2, 1)
 weather_seed = 259
@@ -819,7 +822,7 @@ position = Vector3(38.2, 0, 22)
 rotation = Vector3(0, 0.620, 0)
 
 [node name="ShorePillar2" parent="Lakeshore" instance=ExtResource("Pillar")]
-position = Vector3(31.6, 0, 35.9)
+position = Vector3(29.55, 0, 36.15)
 rotation = Vector3(0, -0.220, 0)
 
 [node name="LakesideBarrel" parent="Lakeshore" instance=ExtResource("Barrel")]
