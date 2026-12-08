@@ -48,6 +48,8 @@ func display(area: String, attuned: int, total_obelisks: int, player: Mage, cast
 	status.text = area
 	obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
 	var active_effects := player.vitals.effects.labels()
+	if player.terrain_speed_multiplier() < 1.0:
+		active_effects.append("Wading")
 	effects.visible = not active_effects.is_empty()
 	effects.text = "  ·  ".join(active_effects)
 

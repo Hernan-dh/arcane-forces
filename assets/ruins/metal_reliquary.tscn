@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/ruins/loose_prop.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="Hull"]
+height = 0.79
+radius = 0.345
+
+[sub_resource type="PhysicsMaterial" id="Iron"]
+friction = 0.50
+bounce = 0.28
+
+[sub_resource type="StandardMaterial3D" id="IronBody"]
+albedo_color = Color(0.25, 0.37, 0.46, 1)
+metallic = 0.66
+roughness = 0.44
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.73, 0.48, 0.24, 1)
+metallic = 0.54
+roughness = 0.43
+
+[sub_resource type="CylinderMesh" id="Shell"]
+material = SubResource("IronBody")
+height = 0.66
+top_radius = 0.31
+bottom_radius = 0.34
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Band"]
+material = SubResource("Brass")
+height = 0.074
+top_radius = 0.344
+bottom_radius = 0.344
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Cap"]
+material = SubResource("Brass")
+height = 0.14
+top_radius = 0.22
+bottom_radius = 0.31
+radial_segments = 8
+rings = 0
+
+[sub_resource type="TorusMesh" id="Handle"]
+material = SubResource("Brass")
+inner_radius = 0.083
+outer_radius = 0.125
+rings = 14
+ring_segments = 5
+
+[node name="MetalReliquary" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 12.0
+physics_material_override = SubResource("Iron")
+continuous_cd = true
+linear_damp = 0.25
+angular_damp = 0.57
+script = ExtResource("1")
+metallic_sparks = true
+debris_color = Color(1, 0.72, 0.31, 1)
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.055, 0)
+mesh = SubResource("Shell")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.33, 0)
+mesh = SubResource("Band")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.23, 0)
+scale = Vector3(0.94, 0.8, 0.94)
+mesh = SubResource("Band")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.33, 0)
+mesh = SubResource("Cap")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.46, 0)
+rotation = Vector3(1.5707964, 0, 0)
+mesh = SubResource("Handle")

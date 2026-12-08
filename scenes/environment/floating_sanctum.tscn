@@ -12,6 +12,12 @@
 
 [ext_resource type="Script" path="res://scenes/environment/sanctum_art.gd" id="Art"]
 
+[ext_resource type="PackedScene" path="res://assets/ruins/wooden_barrel.tscn" id="Barrel"]
+[ext_resource type="PackedScene" path="res://assets/ruins/loose_rock.tscn" id="Rock"]
+[ext_resource type="PackedScene" path="res://assets/ruins/metal_reliquary.tscn" id="Metal"]
+[ext_resource type="PackedScene" path="res://assets/ruins/shallow_pool.tscn" id="Pool"]
+[ext_resource type="PackedScene" path="res://assets/ruins/reactive_fern.tscn" id="Fern"]
+
 [sub_resource type="Environment" id="Environment_sanctum"]
 background_mode = 1
 background_color = Color(0.07843137, 0.17647059, 0.2509804, 1)
@@ -195,3 +201,86 @@ position = Vector3(13.0, 0.36, 2.6)
 
 [node name="CrossingCrate" parent="LooseProps" instance=ExtResource("Crate")]
 position = Vector3(-2.0, 0.36, -15.4)
+
+[node name="SanctumBarrel" parent="LooseProps" instance=ExtResource("Barrel")]
+position = Vector3(3.05, 0.47, 3.05)
+
+[node name="SpareBarrel" parent="LooseProps" instance=ExtResource("Barrel")]
+position = Vector3(-2.05, 0.415, 5.72)
+rotation = Vector3(0, 0.45, 1.5707964)
+
+[node name="SanctumRock" parent="LooseProps" instance=ExtResource("Rock")]
+position = Vector3(-5.25, 0.335, 1.6)
+
+[node name="SanctumReliquary" parent="LooseProps" instance=ExtResource("Metal")]
+position = Vector3(2.97, 0.41, 5.22)
+
+[node name="GroveBarrel" parent="LooseProps" instance=ExtResource("Barrel")]
+position = Vector3(-17.2, 0.48, 2.0)
+
+[node name="GroveRock" parent="LooseProps" instance=ExtResource("Rock")]
+position = Vector3(-18.4, 0.36, 2.2)
+
+[node name="GroveReliquary" parent="LooseProps" instance=ExtResource("Metal")]
+position = Vector3(-18.5, 0.425, 0.88)
+
+[node name="CourtyardBarrel" parent="LooseProps" instance=ExtResource("Barrel")]
+position = Vector3(15.65, 0.47, 3.5)
+
+[node name="CourtyardRock" parent="LooseProps" instance=ExtResource("Rock")]
+position = Vector3(18.6, 0.36, -2.0)
+
+[node name="CourtyardReliquary" parent="LooseProps" instance=ExtResource("Metal")]
+position = Vector3(14.12, 0.415, 3.75)
+
+[node name="CrossingBarrel" parent="LooseProps" instance=ExtResource("Barrel")]
+position = Vector3(-2.3, 0.48, -17.0)
+
+[node name="CrossingRock" parent="LooseProps" instance=ExtResource("Rock")]
+position = Vector3(2.76, 0.35, -17.2)
+
+[node name="PortalReliquary" parent="LooseProps" instance=ExtResource("Metal")]
+position = Vector3(12.67, 0.42, -14.0)
+
+[node name="Water" type="Node3D" parent="."]
+
+[node name="SanctumBasin" parent="Water" instance=ExtResource("Pool")]
+position = Vector3(-3.45, 0, 2.8)
+radius = 1.25
+
+[node name="GroveSpring" parent="Water" instance=ExtResource("Pool")]
+position = Vector3(-16.22, 0, 4.12)
+radius = 1.29
+wading_speed = 0.72
+
+[node name="ReactiveVegetation" type="Node3D" parent="."]
+
+[node name="SanctumFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(-2.52, 0, 3.45)
+
+[node name="SanctumBankFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(-4.24, 0, 3.73)
+
+[node name="SanctumBridgeFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(0.95, 0, 7.15)
+
+[node name="GroveFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(-15.36, 0, 3.2)
+
+[node name="GroveBankFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(-17.12, 0, 4.15)
+
+[node name="GrovePathFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(-13.15, 0, 1.84)
+
+[node name="CourtyardFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(16.86, 0, 2.94)
+
+[node name="CourtyardPathFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(13.36, 0, 1.9)
+
+[node name="CrossingFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(1.67, 0, -15.8)
+
+[node name="PortalFern" parent="ReactiveVegetation" instance=ExtResource("Fern")]
+position = Vector3(16.91, 0, -15.77)

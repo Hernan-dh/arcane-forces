@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/ruins/loose_prop.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="Hull"]
+height = 0.9
+radius = 0.40
+
+[sub_resource type="PhysicsMaterial" id="Balance"]
+friction = 0.48
+bounce = 0.13
+
+[sub_resource type="StandardMaterial3D" id="Oak"]
+albedo_color = Color(0.46, 0.24, 0.14, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="OakCap"]
+albedo_color = Color(0.65, 0.39, 0.21, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Hoop"]
+albedo_color = Color(0.30, 0.30, 0.37, 1)
+metallic = 0.57
+roughness = 0.53
+
+[sub_resource type="CylinderMesh" id="LowerStaves"]
+material = SubResource("Oak")
+bottom_radius = 0.34
+top_radius = 0.40
+height = 0.44
+radial_segments = 11
+rings = 0
+
+[sub_resource type="CylinderMesh" id="UpperStaves"]
+material = SubResource("Oak")
+bottom_radius = 0.40
+top_radius = 0.34
+height = 0.44
+radial_segments = 11
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Lid"]
+material = SubResource("OakCap")
+bottom_radius = 0.316
+top_radius = 0.316
+height = 0.035
+radial_segments = 11
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Band"]
+material = SubResource("Hoop")
+bottom_radius = 0.389
+top_radius = 0.389
+height = 0.088
+radial_segments = 11
+rings = 0
+
+[sub_resource type="BoxMesh" id="LidBrace"]
+material = SubResource("Oak")
+size = Vector3(0.54, 0.034, 0.11)
+
+[node name="WoodenBarrel" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 3.2
+physics_material_override = SubResource("Balance")
+continuous_cd = true
+linear_damp = 0.32
+angular_damp = 0.33
+script = ExtResource("1")
+durability = 2
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="LowerStaves" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("LowerStaves")
+
+[node name="UpperStaves" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.22, 0)
+mesh = SubResource("UpperStaves")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("Lid")
+
+[node name="LowerHoop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.31, 0)
+mesh = SubResource("Band")
+
+[node name="UpperHoop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("Band")
+
+[node name="LidBrace" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.448, 0)
+rotation = Vector3(0, 0.27, 0)
+mesh = SubResource("LidBrace")

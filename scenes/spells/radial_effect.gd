@@ -5,6 +5,7 @@ const Queries = preload("res://scenes/combat/combat_queries.gd")
 const Layers = preload("res://physics/layers.gd")
 const Status = preload("res://scenes/combat/status_effect.gd")
 const Visuals = preload("res://scenes/spells/spell_visuals.gd")
+const EnvironmentImpact = preload("res://physics/environment_impact.gd")
 
 @export var damage := 1
 @export var effect_on_hit: Status
@@ -27,5 +28,6 @@ func apply(cast: Context):
 			var falloff := clampf(1.0 - away.length() / cast.radius, 0.0, 1.0)
 			away.y = 0.0
 			var impulse := (away.normalized() + Vector3.UP * 0.12) * prop_impulse * falloff
-			prop.apply_impulse(impulse, Vector3.UP * 0.18)
+			EnvironmentImpact.strike_prop(prop, impulse, prop.global_position + Vector3.UP * 0.18, damage)
+	EnvironmentImpact.disturb_surface(space, cast.center + Vector3.UP * 0.035, 1.05)
 	Visuals.ring(cast.visuals, cast.center, cast.radius, cast.accent)

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://assets/ruins/loose_crate.gd" id="1"]
+[ext_resource type="Script" path="res://assets/ruins/loose_prop.gd" id="1"]
 
 [sub_resource type="BoxShape3D" id="Shape_crate"]
 size = Vector3(0.72, 0.72, 0.72)
@@ -38,6 +38,7 @@ continuous_cd = true
 linear_damp = 0.4
 angular_damp = 0.8
 script = ExtResource("1")
+durability = 3
 
 [node name="Hull" type="CollisionShape3D" parent="."]
 shape = SubResource("Shape_crate")

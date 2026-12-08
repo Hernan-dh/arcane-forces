@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/ruins/loose_prop.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/ruins/loose_rock_mesh.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/stone_0.tres" id="3"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull"]
+points = PackedVector3Array(-0.31, -0.3, -0.23, 0.27, -0.3, -0.25, 0.3, -0.3, 0.23, -0.26, -0.3, 0.26, -0.34, -0.06, 0.04, 0.08, -0.04, -0.34, 0.36, -0.02, 0.08, 0.06, 0.02, 0.35, -0.18, 0.26, -0.16, 0.24, 0.29, 0, 0.1, 0.26, 0.19)
+
+[sub_resource type="PhysicsMaterial" id="Stone"]
+friction = 0.59
+bounce = 0.09
+
+[node name="LooseRock" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 7.0
+physics_material_override = SubResource("Stone")
+continuous_cd = true
+linear_damp = 0.31
+angular_damp = 0.54
+script = ExtResource("1")
+debris_color = Color(0.66, 0.65, 0.76, 1)
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+rotation = Vector3(3.1415927, 0.29, 0)
+scale = Vector3(0.77, 0.65, 0.78)
+mesh = ExtResource("2")
+material_override = ExtResource("3")

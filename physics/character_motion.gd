@@ -2,13 +2,30 @@ extends CharacterBody3D
 
 const PUSH_FORCE := 14.0
 const PUSH_SPEED_LIMIT := 4.0
+var _surfaces: Dictionary[Area3D, float] = {}
 
 func move_with_gravity(planar_velocity: Vector3, delta: float):
+	planar_velocity *= terrain_speed_multiplier()
 	velocity.x = planar_velocity.x
 	velocity.z = planar_velocity.z
 	velocity += get_gravity() * delta
 	move_and_slide()
 	_push_rigid_bodies(planar_velocity)
+
+func enter_surface(surface: Area3D, speed: float):
+	_surfaces[surface] = speed
+
+func leave_surface(surface: Area3D):
+	_surfaces.erase(surface)
+
+func terrain_speed_multiplier() -> float:
+	var multiplier := 1.0
+	for surface in _surfaces.keys():
+		if not is_instance_valid(surface):
+			_surfaces.erase(surface)
+		else:
+			multiplier = minf(multiplier, _surfaces[surface])
+	return multiplier
 
 func _push_rigid_bodies(planar_velocity: Vector3):
 	if planar_velocity.is_zero_approx():

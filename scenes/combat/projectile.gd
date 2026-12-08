@@ -5,6 +5,7 @@ const Combatant = preload("res://scenes/combat/combatant.gd")
 const Effect = preload("res://scenes/combat/status_effect.gd")
 const Layers = preload("res://physics/layers.gd")
 const Queries = preload("res://scenes/combat/combat_queries.gd")
+const EnvironmentImpact = preload("res://physics/environment_impact.gd")
 
 @export_range(0.1, 80.0, 0.1, "or_greater") var speed := 18.0
 @export_range(0.05, 10.0, 0.05, "or_greater") var lifetime := 0.85
@@ -45,14 +46,16 @@ func _physics_process(delta: float):
 	# Sweep the entire step so fast bolts still hit thin walls and small bodies.
 	var ray := PhysicsRayQueryParameters3D.create(global_position, next, hit_mask, _excluded)
 	ray.hit_from_inside = true
-	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(ray)
 	if not hit.is_empty():
 		var target := Queries.combatant_of(hit.collider)
 		if target != null:
 			target.receive_damage(damage, _team, global_position - _direction, effect_on_hit)
 		var prop := hit.collider as RigidBody3D
 		if prop != null:
-			prop.apply_impulse(_direction * prop_impact, hit.position - prop.global_position)
+			EnvironmentImpact.strike_prop(prop, _direction * prop_impact, hit.position, damage)
+		EnvironmentImpact.disturb_surface(space, hit.position + Vector3.UP * 0.035, 0.87)
 		queue_free()
 		return
 	global_position = next

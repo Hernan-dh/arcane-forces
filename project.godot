@@ -69,6 +69,7 @@ spell_aether_storm={
 3d_physics/layer_2="Player"
 3d_physics/layer_3="Enemies"
 3d_physics/layer_4="Movable Props"
+3d_physics/layer_5="Reactive Surfaces"
 
 [physics]
 
