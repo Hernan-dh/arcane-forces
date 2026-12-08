@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/purple.tres" id="1_nngjh"]
+[ext_resource type="Material" path="res://assets/materials/cyan.tres" id="2_bifbq"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_5i8hs"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_xadgi"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_6fsbr"]
+
+[node name="CrystalCluster" type="Node3D" unique_id=188868869]
+
+[node name="_MeshInstance3D_1307" type="MeshInstance3D" parent="." unique_id=832807082]
+transform = Transform3D(0.38, 0, 0, 0, 0.9, 0, 0, 0, 0.38, -0.38, 0.45, 0)
+material_override = ExtResource("1_nngjh")
+mesh = SubResource("PrismMesh_5i8hs")
+
+[node name="_MeshInstance3D_1308" type="MeshInstance3D" parent="." unique_id=1678583660]
+transform = Transform3D(0.38, 0, 0, 0, 1.15, 0, 0, 0, 0.38, 0, 0.57, 0)
+material_override = ExtResource("2_bifbq")
+mesh = SubResource("PrismMesh_xadgi")
+
+[node name="_MeshInstance3D_1309" type="MeshInstance3D" parent="." unique_id=1765687338]
+transform = Transform3D(0.38, 0, 0, 0, 1.4, 0, 0, 0, 0.38, 0.38, 0.69, 0)
+material_override = ExtResource("1_nngjh")
+mesh = SubResource("PrismMesh_6fsbr")

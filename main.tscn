@@ -1,6 +1,37 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource path="res://world.gd" type="Script" id="1"]
+[ext_resource type="Script" path="res://game.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/environment/floating_sanctum.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/construct.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/camera/isometric_camera.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/combat/pulse_combat.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="7"]
 
 [node name="ArcaneForces" type="Node3D"]
 script = ExtResource("1")
+
+[node name="FloatingSanctum" parent="." instance=ExtResource("2")]
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0, 4.5)
+
+[node name="Mage" parent="Spawn" instance=ExtResource("3")]
+
+[node name="Combat" parent="." instance=ExtResource("6")]
+
+[node name="CourtyardWest" parent="Combat" instance=ExtResource("4")]
+position = Vector3(14, 0, -2)
+
+[node name="CourtyardEast" parent="Combat" instance=ExtResource("4")]
+position = Vector3(17, 0, 1)
+
+[node name="CourtyardNorth" parent="Combat" instance=ExtResource("4")]
+position = Vector3(15, 0, -3)
+
+[node name="Crossing" parent="Combat" instance=ExtResource("4")]
+position = Vector3(0, 0, -16)
+
+[node name="IsometricCamera" parent="." instance=ExtResource("5")]
+
+[node name="GameHUD" parent="." instance=ExtResource("7")]

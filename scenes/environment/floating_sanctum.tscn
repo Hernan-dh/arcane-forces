@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/environment/floating_sanctum.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/ruins/obelisk.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/ruins/rune_gate.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/ruins/banner_pillar.tscn" id="Pillar"]
+[ext_resource type="PackedScene" path="res://assets/ruins/crystal_cluster.tscn" id="Crystals"]
+[ext_resource type="PackedScene" path="res://assets/ruins/stone_arch.tscn" id="Arch"]
+[ext_resource type="PackedScene" path="res://assets/ruins/red_tree.tscn" id="Tree"]
+
+[sub_resource type="Environment" id="Environment_sanctum"]
+background_mode = 1
+background_color = Color(0.07843137, 0.17647059, 0.2509804, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.63529414, 0.7137255, 0.81960785, 1)
+ambient_light_energy = 0.8
+
+[node name="FloatingSanctum" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Atmosphere" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sanctum")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9599311, -0.61086524, 0)
+light_color = Color(1, 0.8784314, 0.7058824, 1)
+light_energy = 1.2
+
+[node name="RuneGate" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0, -10)
+
+[node name="Obelisks" type="Node3D" parent="."]
+
+[node name="WestObelisk" parent="Obelisks" instance=ExtResource("2")]
+position = Vector3(-17, 0, 0)
+
+[node name="NorthObelisk" parent="Obelisks" instance=ExtResource("2")]
+position = Vector3(-14, 0, -3)
+
+[node name="SouthObelisk" parent="Obelisks" instance=ExtResource("2")]
+position = Vector3(-13, 0, 3)
+
+[node name="SanctumProps" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(-5, 0, -4)
+
+[node name="Pillar2" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(5, 0, -4)
+
+[node name="Pillar3" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(-5, 0, 4)
+
+[node name="Pillar4" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(5, 0, 4)
+
+[node name="Pillar5" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(-9, 0, -2)
+
+[node name="Pillar6" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(9, 0, 2)
+
+[node name="Pillar7" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(-2, 0, -9)
+
+[node name="Pillar8" parent="SanctumProps" instance=ExtResource("Pillar")]
+position = Vector3(2, 0, 9)
+
+[node name="Crystals1" parent="SanctumProps" instance=ExtResource("Crystals")]
+position = Vector3(-5, 0, -5)
+
+[node name="Crystals2" parent="SanctumProps" instance=ExtResource("Crystals")]
+position = Vector3(5, 0, -5)
+
+[node name="Crystals3" parent="SanctumProps" instance=ExtResource("Crystals")]
+position = Vector3(-5, 0, 5)
+
+[node name="Crystals4" parent="SanctumProps" instance=ExtResource("Crystals")]
+position = Vector3(5, 0, 5)
+
+[node name="Arch1" parent="SanctumProps" instance=ExtResource("Arch")]
+position = Vector3(-8, 0, 0)
+
+[node name="Arch2" parent="SanctumProps" instance=ExtResource("Arch")]
+position = Vector3(0, 0, -8)
+rotation = Vector3(0, 1.5707964, 0)
+
+[node name="Tree1" parent="SanctumProps" instance=ExtResource("Tree")]
+position = Vector3(-6, 0, -6)
+
+[node name="Tree2" parent="SanctumProps" instance=ExtResource("Tree")]
+position = Vector3(6, 0, 6)
+
+[node name="GroveProps" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="GroveProps" instance=ExtResource("Pillar")]
+position = Vector3(-19, 0, -2)
+
+[node name="Pillar2" parent="GroveProps" instance=ExtResource("Pillar")]
+position = Vector3(-11, 0, 2)
+
+[node name="Tree1" parent="GroveProps" instance=ExtResource("Tree")]
+position = Vector3(-17, 0, -3)
+
+[node name="Tree2" parent="GroveProps" instance=ExtResource("Tree")]
+position = Vector3(-14, 0, 3)
+
+[node name="Crystals1" parent="GroveProps" instance=ExtResource("Crystals")]
+position = Vector3(-17, 0, 1)
+
+[node name="Crystals2" parent="GroveProps" instance=ExtResource("Crystals")]
+position = Vector3(-14, 0, -3)
+
+[node name="CourtyardProps" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="CourtyardProps" instance=ExtResource("Pillar")]
+position = Vector3(11, 0, -2)
+
+[node name="Pillar2" parent="CourtyardProps" instance=ExtResource("Pillar")]
+position = Vector3(19, 0, 2)
+
+[node name="Crystals1" parent="CourtyardProps" instance=ExtResource("Crystals")]
+position = Vector3(17, 0, 3)
+
+[node name="CrossingProps" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="CrossingProps" instance=ExtResource("Pillar")]
+position = Vector3(-4, 0, -17)
+
+[node name="Pillar2" parent="CrossingProps" instance=ExtResource("Pillar")]
+position = Vector3(4, 0, -13)
+
+[node name="PortalProps" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="PortalProps" instance=ExtResource("Pillar")]
+position = Vector3(12, 0, -17)
+
+[node name="Pillar2" parent="PortalProps" instance=ExtResource("Pillar")]
+position = Vector3(18, 0, -13)
+
+[node name="Tree1" parent="PortalProps" instance=ExtResource("Tree")]
+position = Vector3(18, 0, -17)
+
+[node name="Arch1" parent="PortalProps" instance=ExtResource("Arch")]
+position = Vector3(15, 0, -12)
+rotation = Vector3(0, 1.5707964, 0)
+
+[node name="Arch2" parent="PortalProps" instance=ExtResource("Arch")]
+position = Vector3(15, 0, -17)
+rotation = Vector3(0, 1.5707964, 0)

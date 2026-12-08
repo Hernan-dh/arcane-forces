@@ -1,3 +1,4 @@
 # Asset provenance
 
 - `icon.svg` is Godot Engine's default project icon, included unmodified as a placeholder. [Source](https://github.com/godotengine/godot/blob/4.7.2-stable/editor/icons/DefaultProjectIcon.svg) and [Godot logo license](https://github.com/godotengine/godot/blob/4.7.2-stable/misc/logo/LICENSE.txt).
+- The mage and construct scenes, ruin props in `assets/ruins/`, and shared materials in `assets/materials/` use the project's original Godot geometry, based on the concept sheets in `references/`.
