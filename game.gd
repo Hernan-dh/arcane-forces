@@ -9,6 +9,7 @@ const Spell = preload("res://scenes/spells/spell_definition.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
 const TrainingCourt = preload("res://scenes/training/training_court.gd")
 const LedgeGuard = preload("res://physics/ledge_guard.gd")
+const TerrainNavigation = preload("res://physics/terrain_navigation.gd")
 
 class CastInput:
 	var spell: Spell
@@ -29,9 +30,10 @@ var _live_aim := Aim.new()
 @onready var spawn: Marker3D = $Spawn
 @onready var training: TrainingCourt = $TrainingCourt
 @onready var ledges: LedgeGuard = $LedgeGuards
+@onready var navigation: TerrainNavigation = $TerrainNavigation
 
 func _ready():
-	_build_ledge_guards()
+	_build_terrain_routes()
 	camera.follow(hero)
 	ruins.track_player(hero)
 	hero.vitals.defeated.connect(_request_recovery)
@@ -44,7 +46,7 @@ func _ready():
 	_live_aim.direction = hero.global_basis.z
 	update_hud()
 
-func _build_ledge_guards():
+func _build_terrain_routes():
 	var cells: Dictionary[Vector2i, bool] = {}
 	for tile in ruins.tiles:
 		var world_center := ruins.to_global(Vector3(tile.x, 0, tile.y))
@@ -53,8 +55,10 @@ func _build_ledge_guards():
 		cells[ledges.cell_at(training.layout.to_global(center))] = true
 	# Join the bridge and court before outlining so the shared seam stays open.
 	ledges.build(cells)
+	navigation.configure(cells, ruins.gate_barrier)
 
 func _physics_process(delta: float):
+	navigation.advance(delta)
 	if return_requested:
 		return_to_sanctum()
 	elif _training_reset_requested:
@@ -90,9 +94,9 @@ func _physics_process(delta: float):
 			aim.sample(camera, input.cursor, hero.vitals)
 		spells.try_cast(input.spell, aim)
 	_cast_inputs.clear()
-	combat.advance(hero.vitals, delta)
+	combat.advance(hero.vitals, delta, navigation)
 	if in_training:
-		training.encounter.advance(hero.vitals, delta)
+		training.encounter.advance(hero.vitals, delta, navigation)
 
 func _process(_delta: float):
 	update_hud()
@@ -127,6 +131,7 @@ func _unhandled_input(event: InputEvent):
 func return_to_sanctum():
 	_last_floor_was_training = false
 	combat.spells.cancel()
+	combat.clear_pursuit()
 	_restore_player(spawn.global_position)
 
 func _reset_training():

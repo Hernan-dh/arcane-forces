@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/spell_drone.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/training/training_court.tscn" id="Training"]
 [ext_resource type="Script" path="res://physics/ledge_guard.gd" id="Ledges"]
+[ext_resource type="Script" path="res://physics/terrain_navigation.gd" id="Navigation"]
 
 [node name="ArcaneForces" type="Node3D"]
 script = ExtResource("1")
@@ -23,6 +24,9 @@ position = Vector3(0, 0, 22.5)
 
 [node name="LedgeGuards" type="StaticBody3D" parent="."]
 script = ExtResource("Ledges")
+
+[node name="TerrainNavigation" type="Node3D" parent="."]
+script = ExtResource("Navigation")
 
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0, 4.5)

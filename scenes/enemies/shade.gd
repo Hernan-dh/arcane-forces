@@ -28,7 +28,8 @@ func _behavior(target: Combatant, distance: float, delta: float, _projectile_roo
 
 	var heading := heading_to(target.body.global_position)
 	face(heading)
-	if distance <= blink_range and recovery <= 0.0 and can_see(target):
+	var visible := can_see(target)
+	if distance <= blink_range and recovery <= 0.0 and visible:
 		var target_point := target.body.global_position
 		var offset := -heading * 0.48 + Vector3.UP.cross(heading) * flank * 0.94
 		blink_goal = target_point + offset
@@ -38,7 +39,7 @@ func _behavior(target: Combatant, distance: float, delta: float, _projectile_roo
 		phase_time = blink_windup
 		show_warning(Color("#ca70ff"), Vector2.ONE * 0.82)
 		return Vector3.ZERO
-	return walk(heading, move_speed) if distance > 0.88 else Vector3.ZERO
+	return pursue(target.body.global_position, move_speed) if distance > 0.88 or not visible else Vector3.ZERO
 
 func _resolve_phase(target: Combatant):
 	if phase == Phase.BLINK:

@@ -7,6 +7,9 @@ extends RigidBody3D
 @onready var integrity := durability
 @onready var despawn_height := global_position.y - 12.0
 
+func _ready():
+	add_to_group("navigation_props")
+
 func receive_impact(impulse: Vector3, point: Vector3, damage: int):
 	if is_queued_for_deletion():
 		return

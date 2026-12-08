@@ -36,14 +36,15 @@ func _behavior(target: Combatant, distance: float, delta: float, _projectile_roo
 		return Vector3.ZERO
 	var heading := heading_to(target.body.global_position)
 	face(heading)
-	if distance <= charge_range and recovery <= 0.0 and can_see(target):
+	var visible := can_see(target)
+	if distance <= charge_range and recovery <= 0.0 and visible:
 		charge_heading = heading
 		phase = Phase.WINDUP
 		phase_time = charge_windup
 		var length := charge_speed * charge_duration
 		show_warning(Color("#ff654a79"), Vector2(0.58, length * 0.5), charge_heading, length * 0.5)
 		return Vector3.ZERO
-	return walk(heading, move_speed) if distance > 0.96 else Vector3.ZERO
+	return pursue(target.body.global_position, move_speed) if distance > 0.96 or not visible else Vector3.ZERO
 
 func _after_move(target: Combatant):
 	if phase != Phase.CHARGE:

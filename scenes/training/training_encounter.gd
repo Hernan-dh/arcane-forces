@@ -4,6 +4,7 @@ const Combat = preload("res://scenes/combat/pulse_combat.gd")
 const Combatant = preload("res://scenes/combat/combatant.gd")
 const LooseProp = preload("res://assets/ruins/loose_prop.gd")
 const Enemy = preload("res://scenes/enemies/enemy.gd")
+const TerrainNavigation = preload("res://physics/terrain_navigation.gd")
 
 const SQUAD_TRIGGER_RANGE := 5.5
 
@@ -14,12 +15,12 @@ var _released_squads: Array[Node3D] = []
 @onready var breakables: Node3D = $Breakables
 @onready var payloads: Node3D = $Payloads
 
-func advance(player: Combatant, delta: float):
+func advance(player: Combatant, delta: float, navigation: TerrainNavigation = null):
 	for squad: Node3D in squads.get_children():
 		if not squad in _released_squads and squad.global_position.distance_to(player.body.global_position) < SQUAD_TRIGGER_RANGE:
 			_released_squads.append(squad)
 		if squad in _released_squads:
-			Combat.advance_group(squad, player, delta, payloads)
+			Combat.advance_group(squad, player, delta, payloads, navigation)
 
 func summary() -> String:
 	var standing_targets := 0

@@ -25,12 +25,13 @@ func _behavior(target: Combatant, distance: float, delta: float, _projectile_roo
 
 	var heading := heading_to(target.body.global_position)
 	face(heading)
-	if distance < slam_radius - 0.16 and recovery <= 0.0 and can_see(target):
+	var visible := can_see(target)
+	if distance < slam_radius - 0.16 and recovery <= 0.0 and visible:
 		windup_left = slam_windup
 		show_warning(Color("#ff9b48"), Vector2.ONE * slam_radius)
 		return Vector3.ZERO
-	if distance > 0.95:
-		return walk(heading, move_speed)
+	if distance > 0.95 or not visible:
+		return pursue(target.body.global_position, move_speed)
 	return Vector3.ZERO
 
 func _reset_attack():

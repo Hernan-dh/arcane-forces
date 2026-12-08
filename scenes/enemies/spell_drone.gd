@@ -25,19 +25,20 @@ func _behavior(target: Combatant, distance: float, delta: float, projectile_root
 
 	var heading := heading_to(target.body.global_position)
 	var retreat := distance < preferred_range - 1.50
+	var visible := can_see(target)
 	face(heading)
-	if retreat:
+	if retreat and visible:
 		var escape := walk(-heading, move_speed)
 		if not escape.is_zero_approx():
 			return escape
-	if distance <= fire_range and recovery <= 0.0 and can_see(target):
+	if distance <= fire_range and recovery <= 0.0 and visible:
 		aim_point = target.hit_center()
 		aim_time = cast_windup
 		show_warning(Color("#55d7ff"), Vector2.ONE * 0.86)
 		strafe_side *= -1.0
 		return Vector3.ZERO
-	if distance > preferred_range + 0.6:
-		return walk(heading, move_speed)
+	if distance > preferred_range + 0.6 or not visible:
+		return pursue(target.body.global_position, move_speed)
 	return walk(Vector3.UP.cross(heading) * strafe_side, move_speed * 0.70)
 
 func _fire(projectile_root: Node3D):
