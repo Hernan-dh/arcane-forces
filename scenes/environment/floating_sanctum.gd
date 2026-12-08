@@ -18,12 +18,20 @@ var attuned_count := 0
 var crystal_time := 0.0
 
 @onready var gate: Node3D = $RuneGate
+@onready var gate_barrier: CollisionShape3D = $RuneGate/Barrier
 @onready var obelisks: Node3D = $Obelisks
+@onready var terrain: StaticBody3D = $Terrain
 
 func _ready():
 	_build_sanctum_floor()
 	_build_altar()
 	_build_outer_islands()
+	_build_floor_collision()
+	_add_walkable_platform(Vector3.ZERO, 2.35, 0.14, 0.22)
+	_add_walkable_platform(Vector3(0, 0.14, 0), 1.9, 0.07, 0.15)
+	_add_walkable_platform(Vector3(15, 0, -15), 1.7, 0.12, 0.2)
+	_add_crystal_collision(Vector3(0, 1.35, 0), 0.34, 1.8)
+	_add_crystal_collision(Vector3(15, 1.5, -15), 0.4, 2.6)
 
 func _process(delta: float):
 	crystal_time += delta
@@ -111,12 +119,56 @@ func _build_outer_islands():
 	Geometry.cylinder(self, Vector3(15, 0.06, -15), 1.7, 0.12, GOLD, 16)
 	Geometry.gem(self, Vector3(15, 1.5, -15), Vector3(1, 2.6, 1), CYAN)
 
-func is_walkable(world_point: Vector3) -> bool:
-	var point := to_local(world_point)
-	if not tiles.has(Vector2i(roundi(point.x), roundi(point.z))):
-		return false
-	var from_gate := point - gate.position
-	return not gate.visible or absf(from_gate.x) >= 1.6 or absf(from_gate.z) >= 0.5
+func _build_floor_collision():
+	# Merge adjacent tiles into solid rectangles. The seams in the flagstone
+	# meshes are decorative and should not catch a capsule or a crate.
+	var remaining := tiles.duplicate()
+	for start: Vector2i in tiles:
+		if not remaining.has(start):
+			continue
+		var width := 1
+		while remaining.has(start + Vector2i(width, 0)):
+			width += 1
+		var depth := 1
+		while _has_full_row(remaining, start + Vector2i(0, depth), width):
+			depth += 1
+		for z in range(depth):
+			for x in range(width):
+				remaining.erase(start + Vector2i(x, z))
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(width, 0.45, depth)
+		var center := Vector3(start.x + (width - 1) * 0.5, -0.23, start.y + (depth - 1) * 0.5)
+		_add_terrain_shape(shape, center)
+
+func _has_full_row(cells: Dictionary[Vector2i, bool], start: Vector2i, width: int) -> bool:
+	for x in range(width):
+		if not cells.has(start + Vector2i(x, 0)):
+			return false
+	return true
+
+func _add_walkable_platform(base: Vector3, radius: float, rise: float, bevel: float):
+	# Bevel the low steps so an actor can walk up without a step-up teleport.
+	var points := PackedVector3Array()
+	for segment in range(32):
+		var angle := TAU * segment / 32
+		var radial := Vector3(cos(angle), 0, sin(angle))
+		points.append(radial * (radius + bevel))
+		points.append(radial * radius + Vector3.UP * rise)
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = points
+	_add_terrain_shape(shape, base)
+
+func _add_crystal_collision(center: Vector3, radius: float, height: float):
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	_add_terrain_shape(shape, center)
+
+func _add_terrain_shape(shape: Shape3D, center: Vector3):
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position = center
+	terrain.add_child(collider)
 
 func try_attune(world_point: Vector3):
 	for obelisk in obelisks.get_children():
@@ -124,6 +176,7 @@ func try_attune(world_point: Vector3):
 			attuned_count += 1
 			if attuned_count == obelisk_count():
 				gate.hide()
+				gate_barrier.set_deferred("disabled", true)
 			return
 
 func obelisk_count() -> int:

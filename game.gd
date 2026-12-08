@@ -7,6 +7,7 @@ const PulseCombat = preload("res://scenes/combat/pulse_combat.gd")
 const GameHUD = preload("res://scenes/ui/game_hud.gd")
 
 var return_requested := false
+var pulse_requested := false
 
 @onready var ruins: FloatingSanctum = $FloatingSanctum
 @onready var hero: Mage = $Spawn/Mage
@@ -14,7 +15,6 @@ var return_requested := false
 @onready var combat: PulseCombat = $Combat
 @onready var hud: GameHUD = $GameHUD
 @onready var spawn: Marker3D = $Spawn
-@onready var can_move: Callable = ruins.is_walkable
 
 func _ready():
 	camera.follow(hero)
@@ -22,13 +22,16 @@ func _ready():
 	update_hud()
 
 func _physics_process(delta: float):
-	if return_requested:
+	if return_requested or hero.global_position.y < spawn.global_position.y - 7.0:
 		return_requested = false
 		return_to_sanctum()
 	else:
-		hero.move(delta, camera.global_basis, can_move)
+		hero.move(delta, camera.global_basis)
 	hero.aim_at_cursor(camera)
-	combat.advance(hero, delta, can_move)
+	if pulse_requested:
+		pulse_requested = false
+		combat.cast_pulse(hero.global_position)
+	combat.advance(hero, delta)
 	update_hud()
 
 func _unhandled_key_input(event: InputEvent):
@@ -38,7 +41,7 @@ func _unhandled_key_input(event: InputEvent):
 		KEY_R:
 			return_requested = true
 		KEY_SPACE:
-			combat.cast_pulse(hero.global_position)
+			pulse_requested = true
 		KEY_E:
 			ruins.try_attune(hero.global_position)
 

@@ -32,7 +32,17 @@ size = Vector3(0.48, 1.15, 0.045)
 [sub_resource type="BoxMesh" id="BoxMesh_tr8uo"]
 size = Vector3(0.06, 0.65, 0.025)
 
-[node name="BannerPillar" type="Node3D" unique_id=2056764068]
+[sub_resource type="BoxShape3D" id="Shape_Base"]
+size = Vector3(1.1, 0.6, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Shaft"]
+size = Vector3(0.75, 1.8, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_Capital"]
+size = Vector3(1.05, 0.32, 1.05)
+
+[node name="BannerPillar" type="StaticBody3D" unique_id=2056764068]
+collision_mask = 0
 
 [node name="_MeshInstance3D_1267" type="MeshInstance3D" parent="." unique_id=421108705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
@@ -73,3 +83,15 @@ mesh = SubResource("BoxMesh_vppmx")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.44)
 material_override = ExtResource("7_rd46p")
 mesh = SubResource("BoxMesh_tr8uo")
+
+[node name="BaseCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("Shape_Base")
+
+[node name="ShaftCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_Shaft")
+
+[node name="CapitalCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.55, 0)
+shape = SubResource("Shape_Capital")

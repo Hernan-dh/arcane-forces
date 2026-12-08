@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://assets/ruins/stone_arch.tscn" id="Arch"]
 [ext_resource type="PackedScene" path="res://assets/ruins/red_tree.tscn" id="Tree"]
 
+[ext_resource type="PackedScene" path="res://assets/ruins/loose_crate.tscn" id="Crate"]
+
 [sub_resource type="Environment" id="Environment_sanctum"]
 background_mode = 1
 background_color = Color(0.07843137, 0.17647059, 0.2509804, 1)
@@ -25,6 +27,9 @@ environment = SubResource("Environment_sanctum")
 rotation = Vector3(-0.9599311, -0.61086524, 0)
 light_color = Color(1, 0.8784314, 0.7058824, 1)
 light_energy = 1.2
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+collision_mask = 0
 
 [node name="RuneGate" parent="." instance=ExtResource("3")]
 position = Vector3(0, 0, -10)
@@ -80,10 +85,10 @@ position = Vector3(5, 0, 5)
 
 [node name="Arch1" parent="SanctumProps" instance=ExtResource("Arch")]
 position = Vector3(-8, 0, 0)
+rotation = Vector3(0, 1.5707964, 0)
 
 [node name="Arch2" parent="SanctumProps" instance=ExtResource("Arch")]
 position = Vector3(0, 0, -8)
-rotation = Vector3(0, 1.5707964, 0)
 
 [node name="Tree1" parent="SanctumProps" instance=ExtResource("Tree")]
 position = Vector3(-6, 0, -6)
@@ -143,8 +148,23 @@ position = Vector3(18, 0, -17)
 
 [node name="Arch1" parent="PortalProps" instance=ExtResource("Arch")]
 position = Vector3(15, 0, -12)
-rotation = Vector3(0, 1.5707964, 0)
 
 [node name="Arch2" parent="PortalProps" instance=ExtResource("Arch")]
 position = Vector3(15, 0, -17)
-rotation = Vector3(0, 1.5707964, 0)
+
+[node name="LooseProps" type="Node3D" parent="."]
+
+[node name="SanctumCrate" parent="LooseProps" instance=ExtResource("Crate")]
+position = Vector3(1.4, 0.36, 4.1)
+
+[node name="SpareCrate" parent="LooseProps" instance=ExtResource("Crate")]
+position = Vector3(2.28, 0.36, 4.22)
+
+[node name="GroveCrate" parent="LooseProps" instance=ExtResource("Crate")]
+position = Vector3(-16.0, 0.36, 2.6)
+
+[node name="CourtyardCrate" parent="LooseProps" instance=ExtResource("Crate")]
+position = Vector3(13.0, 0.36, 2.6)
+
+[node name="CrossingCrate" parent="LooseProps" instance=ExtResource("Crate")]
+position = Vector3(-2.0, 0.36, -15.4)

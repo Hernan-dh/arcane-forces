@@ -1,4 +1,4 @@
-extends Node3D
+extends StaticBody3D
 
 @export var attune_range := 1.8
 
