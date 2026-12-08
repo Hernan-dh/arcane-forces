@@ -17,6 +17,7 @@ var active: Spell
 var _caster: Combatant
 var _mana: ManaPool
 var _projectiles: Node3D
+var _visuals: Node3D
 var _cooldowns: Dictionary[StringName, float] = {}
 var _locked_aim: Aim
 var _windup_left := 0.0
@@ -29,7 +30,7 @@ var _marker_material: StandardMaterial3D
 func configure(actor: Combatant, mana: ManaPool, projectiles: Node3D):
 	_caster = actor
 	_mana = mana
-	_projectiles = projectiles
+	set_payload_parents(projectiles)
 	_caster.hit_received.connect(_interrupt_on_hit)
 	_marker = MeshInstance3D.new()
 	_marker.name = "SpellMarker"
@@ -39,6 +40,14 @@ func configure(actor: Combatant, mana: ManaPool, projectiles: Node3D):
 	_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marker.hide()
 	add_child(_marker)
+
+func set_payload_parents(projectiles: Node3D, visuals: Node3D = null):
+	_projectiles = projectiles
+	_visuals = visuals if visuals != null else self
+
+func reset_round():
+	cancel()
+	_cooldowns.clear()
 
 func state_for(spell: Spell, aim: Aim) -> State:
 	if active != null and active == spell:
@@ -158,7 +167,7 @@ func _fire_payload() -> bool:
 	cast.radius = spell.radius
 	cast.accent = spell.accent
 	cast.projectiles = _projectiles
-	cast.visuals = self
+	cast.visuals = _visuals
 	if not _mana.spend(spell.mana_cost):
 		return false
 	for effect in spell.effects:

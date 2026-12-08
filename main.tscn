@@ -10,11 +10,15 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/shade.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/thorn_beast.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spell_drone.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/training/training_court.tscn" id="Training"]
 
 [node name="ArcaneForces" type="Node3D"]
 script = ExtResource("1")
 
 [node name="FloatingSanctum" parent="." instance=ExtResource("2")]
+
+[node name="TrainingCourt" parent="." instance=ExtResource("Training")]
+position = Vector3(0, 0, 22.5)
 
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0, 4.5)

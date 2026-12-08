@@ -13,6 +13,7 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 @onready var dock: PanelContainer = %CombatDock
 @onready var status: Label = %Area
 @onready var obelisks: Label = %Obelisks
+@onready var controls: Label = %Controls
 @onready var effects: Label = %Effects
 @onready var health_value: Label = %HealthValue
 @onready var mana_value: Label = %ManaValue
@@ -44,9 +45,15 @@ func bind_loadout(loadout: Array[Spell]):
 		slots.append(slot)
 	_fit_hud()
 
-func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim):
+func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim,
+	training_summary := ""):
 	status.text = area
-	obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
+	if training_summary.is_empty():
+		obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
+		controls.text = "WASD / arrows: Move  ·  E: Attune  ·  R: Return"
+	else:
+		obelisks.text = training_summary
+		controls.text = "T: Reset drill  ·  R: Return to sanctum"
 	var active_effects := player.vitals.effects.labels()
 	if player.terrain_speed_multiplier() < 1.0:
 		active_effects.append("Wading")

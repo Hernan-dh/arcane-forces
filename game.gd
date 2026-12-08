@@ -7,12 +7,16 @@ const PulseCombat = preload("res://scenes/combat/pulse_combat.gd")
 const GameHUD = preload("res://scenes/ui/game_hud.gd")
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
+const TrainingCourt = preload("res://scenes/training/training_court.gd")
 
 class CastInput:
 	var spell: Spell
 	var cursor: Vector2
 
 var return_requested := false
+var _training_reset_requested := false
+var _recovery_requested := false
+var _last_floor_was_training := false
 var _cast_inputs: Array[CastInput] = []
 var _live_aim := Aim.new()
 
@@ -22,11 +26,12 @@ var _live_aim := Aim.new()
 @onready var combat: PulseCombat = $Combat
 @onready var hud: GameHUD = $GameHUD
 @onready var spawn: Marker3D = $Spawn
+@onready var training: TrainingCourt = $TrainingCourt
 
 func _ready():
 	camera.follow(hero)
 	ruins.track_player(hero)
-	hero.vitals.defeated.connect(return_to_sanctum)
+	hero.vitals.defeated.connect(_request_recovery)
 	combat.spells.configure(hero.vitals, hero.mana, combat.projectiles)
 	hud.bind_resources(hero)
 	hud.bind_loadout(combat.spells.loadout)
@@ -34,14 +39,25 @@ func _ready():
 	update_hud()
 
 func _physics_process(delta: float):
-	if return_requested or hero.global_position.y < spawn.global_position.y - 7.0:
-		return_requested = false
+	if return_requested:
 		return_to_sanctum()
+	elif _training_reset_requested:
+		_reset_training()
+	elif _recovery_requested or hero.global_position.y < spawn.global_position.y - 7.0:
+		_recover_player()
 	else:
 		hero.move(delta, camera.global_basis)
 	hero.aim_at_cursor(camera)
 
 	var spells := combat.spells
+	var in_training := training.contains(hero.global_position)
+	if hero.is_on_floor():
+		# The capsule can still touch the court briefly after its center crosses the edge.
+		_last_floor_was_training = training.contains(hero.global_position, 0.5)
+	if in_training:
+		spells.set_payload_parents(training.encounter.payloads, training.encounter.payloads)
+	else:
+		spells.set_payload_parents(combat.projectiles)
 	if spells.active != null and spells.active.is_channeled() and not Input.is_action_pressed(spells.active.action):
 		spells.cancel()
 	spells.advance(delta)
@@ -57,6 +73,8 @@ func _physics_process(delta: float):
 		spells.try_cast(input.spell, aim)
 	_cast_inputs.clear()
 	combat.advance(hero.vitals, delta)
+	if in_training:
+		training.encounter.advance(hero.vitals, delta)
 
 func _process(_delta: float):
 	update_hud()
@@ -69,8 +87,14 @@ func _unhandled_input(event: InputEvent):
 			KEY_R:
 				return_requested = true
 				return
+			KEY_T:
+				_training_reset_requested = training.contains(hero.global_position)
+				return
 			KEY_E:
-				ruins.try_attune(hero.global_position)
+				if training.near_reset_rune(hero.global_position):
+					_training_reset_requested = true
+				else:
+					ruins.try_attune(hero.global_position)
 				return
 	if event is InputEventMouseButton:
 		hero.aim_cursor = event.position
@@ -83,13 +107,38 @@ func _unhandled_input(event: InputEvent):
 			return
 
 func return_to_sanctum():
-	_cast_inputs.clear()
+	_last_floor_was_training = false
 	combat.spells.cancel()
-	hero.teleport_to(spawn.global_position)
+	_restore_player(spawn.global_position)
+
+func _reset_training():
+	combat.spells.reset_round()
+	training.reset_encounter()
+	_last_floor_was_training = true
+	_restore_player(training.checkpoint.global_position)
+
+func _recover_player():
+	if _last_floor_was_training or training.contains(hero.global_position):
+		_reset_training()
+	else:
+		return_to_sanctum()
+
+func _request_recovery():
+	# Finish the combat step before replacing the encounter that produced the hit.
+	_recovery_requested = true
+
+func _restore_player(point: Vector3):
+	return_requested = false
+	_training_reset_requested = false
+	_recovery_requested = false
+	_cast_inputs.clear()
+	hero.teleport_to(point)
 	camera.snap_to_target()
 	hero.mana.refill()
 	hero.vitals.reset()
 
 func update_hud():
-	hud.display(ruins.area_name(hero.global_position), ruins.attuned_count, ruins.obelisk_count(),
-		hero, combat.spells, _live_aim)
+	var in_training := training.contains(hero.global_position)
+	var area := "Spell training court" if in_training else ruins.area_name(hero.global_position)
+	var summary := training.encounter.summary() if in_training else ""
+	hud.display(area, ruins.attuned_count, ruins.obelisk_count(), hero, combat.spells, _live_aim, summary)

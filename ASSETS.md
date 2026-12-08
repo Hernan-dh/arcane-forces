@@ -5,3 +5,4 @@
 - The movable crates, barrels, rocks, and metal reliquaries use original Godot meshes and materials. The interactive ferns and shallow pools use procedural geometry.
 - The Floating Sanctum's stone textures, maple canopies, crystal facets, waterfalls, banners, and cloud sea are original procedural meshes and shaders based on `references/af_concept_2.png`.
 - The four enemy models use original procedural Godot geometry based on the enemy concepts in `references/af_concept_1.png`.
+- The spell training court uses the existing ruins asset kit and original Godot training targets.
