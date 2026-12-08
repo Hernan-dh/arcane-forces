@@ -1,6 +1,15 @@
 extends Node3D
 
+const SPAWN_POINT := Vector3(0, 0, 4.5)
+const MOVE_SPEED := 4.0
+const CAMERA_OFFSET := Vector3(20, 20, 20)
+const CAMERA_RESPONSE := 9.0
+const AIM_DEAD_ZONE := 0.18
+
 var hero: Node3D
+var walk_phase := 0.0
+var return_requested := false
+var aim_cursor := Vector2(-1, -1)
 var crystal: Node3D
 var time := 0.0
 var tiles := {}
@@ -88,18 +97,25 @@ func _ready():
  sun.light_color = Color('ffe0b4')
  sun.light_energy = 1.2
  add_child(sun)
- var camera = Camera3D.new()
- camera.projection = Camera3D.PROJECTION_ORTHOGONAL
- camera.size = 18
- follow_camera = camera
- camera.position = Vector3(17, 20, 22)
- camera.look_at_from_position(camera.position, Vector3(0, 0, 0), Vector3.UP)
- add_child(camera)
- camera.current = true
  build_world()
  expand_ruins()
  build_hero()
+ build_camera()
  build_ui()
+ Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+ aim_cursor = get_viewport().get_mouse_position()
+ get_window().mouse_exited.connect(_clear_aim_cursor)
+
+func build_camera():
+ follow_camera = Camera3D.new()
+ follow_camera.name = "IsometricCamera"
+ follow_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+ follow_camera.size = 18
+ # Follow the interpolated player position directly in the render loop.
+ follow_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+ add_child(follow_camera)
+ follow_camera.look_at_from_position(hero.position + CAMERA_OFFSET, hero.position)
+ follow_camera.make_current()
 
 func build_world():
  # Floating, individually laid flagstones give the platform a hand-built silhouette.
@@ -132,6 +148,7 @@ func build_world():
   var line = box(self, Vector3(sin(angle)*2.0, 0.245, cos(angle)*2.0), Vector3(0.045, 0.025, 1.25), gold)
   line.rotation.y = angle
  crystal = Node3D.new()
+ crystal.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
  add_child(crystal)
  crystal.position = Vector3(0, 1.55, 0)
  gem(crystal, Vector3.ZERO, Vector3(0.85, 2.25, 0.85), purple)
@@ -207,7 +224,7 @@ func tree(p: Vector3):
 func build_hero():
  hero = Node3D.new()
  hero.name = "Mage"
- hero.position = Vector3(0,0,4.5)
+ hero.position = SPAWN_POINT
  add_child(hero)
  var cloth = mat(Color('8d243d'))
  var trim = mat(Color('e4a13c'))
@@ -276,37 +293,88 @@ func build_ui():
  title.add_theme_color_override('font_color', Color('ffd18a'))
  layer.add_child(title)
  var sub = Label.new()
- sub.text = 'WASD / arrows: move    SPACE: arcane pulse    E: attune obelisks    R: return to sanctum'
  status = sub
  sub.position = Vector2(30,57)
  sub.add_theme_font_size_override('font_size', 13)
  sub.add_theme_color_override('font_color', Color('d3d8e6'))
  layer.add_child(sub)
+ var controls = Label.new()
+ controls.position = Vector2(30, 78)
+ controls.text = 'WASD / arrows to move   |   Mouse to aim   |   Space to pulse   |   E to attune   |   R to return'
+ controls.add_theme_font_size_override('font_size', 13)
+ controls.add_theme_color_override('font_color', Color('d3d8e6'))
+ layer.add_child(controls)
 
-func _process(delta):
+func _process(delta: float):
  time += delta
  crystal.position.y = 1.55 + sin(time*1.6)*0.13
  crystal.rotation.y += delta*0.35
- var input = Input.get_vector('ui_left','ui_right','ui_up','ui_down')
- if Input.is_key_pressed(KEY_A): input.x -= 1
- if Input.is_key_pressed(KEY_D): input.x += 1
- if Input.is_key_pressed(KEY_W): input.y -= 1
- if Input.is_key_pressed(KEY_S): input.y += 1
- if input.length() > 0:
-  input = input.normalized()
-  var direction = Vector3(input.x-input.y,0,input.x+input.y).normalized()
-  var next = hero.position + direction*delta*4.0
-  if walkable(next):
-   hero.position = next
-  hero.rotation.y = atan2(direction.x,direction.z)
+ var target := hero.get_global_transform_interpolated().origin + CAMERA_OFFSET
+ follow_camera.global_position = follow_camera.global_position.lerp(
+  target, 1.0 - exp(-CAMERA_RESPONSE * delta)
+ )
 
+func _physics_process(delta: float):
+ if return_requested:
+  return_requested = false
+  return_to_sanctum()
+ else:
+  move_hero(delta)
+ aim_hero(aim_cursor)
+ update_exploration(delta)
 
- # Animate legs while walking and settle them when idle.
- var stride = sin(time*12.0)*0.4 if input.length() > 0 else 0.0
+func _input(event: InputEvent):
+ if event is InputEventMouseMotion:
+  aim_cursor = event.position
+
+func _clear_aim_cursor():
+ aim_cursor = Vector2(-1, -1)
+
+func move_hero(delta: float):
+ var movement := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+ var camera_basis := follow_camera.global_transform.basis
+ var right := Vector3(camera_basis.x.x, 0, camera_basis.x.z).normalized()
+ var down := Vector3(camera_basis.z.x, 0, camera_basis.z.z).normalized()
+ var step := (right * movement.x + down * movement.y) * MOVE_SPEED * delta
+
+ var start := hero.position
+ if walkable(start + step):
+  hero.position += step
+ else:
+  # Keep the valid component when moving diagonally into a bridge edge.
+  var x_step := Vector3(step.x, 0, 0)
+  var z_step := Vector3(0, 0, step.z)
+  if walkable(hero.position + x_step):
+   hero.position += x_step
+  if walkable(hero.position + z_step):
+   hero.position += z_step
+
+ var moved := hero.position.distance_to(start)
+ walk_phase += moved * 3.0
+ var stride := sin(walk_phase) * 0.4 if moved > 0.0 else 0.0
  hero.get_node('LegLeft').rotation.x = stride
  hero.get_node('LegRight').rotation.x = -stride
 
- update_exploration(delta)
+func aim_hero(cursor: Vector2):
+ if not get_viewport().get_visible_rect().has_point(cursor):
+  return
+ var origin := follow_camera.project_ray_origin(cursor)
+ var direction := follow_camera.project_ray_normal(cursor)
+ var ground := Plane(Vector3.UP, hero.global_position.y)
+ var hit: Variant = ground.intersects_ray(origin, direction)
+ if hit == null:
+  return
+ var aim: Vector3 = hit - hero.global_position
+ if aim.length_squared() > AIM_DEAD_ZONE * AIM_DEAD_ZONE:
+  # The mage mesh faces its local +Z axis.
+  hero.rotation.y = atan2(aim.x, aim.z)
+
+func return_to_sanctum():
+ hero.position = SPAWN_POINT
+ hero.force_update_transform()
+ hero.reset_physics_interpolation()
+ follow_camera.global_position = hero.global_position + CAMERA_OFFSET
+ health = 5
 
 func floor_tile(x: int, z: int):
  var key = Vector2i(x,z)
@@ -375,8 +443,7 @@ func walkable(p: Vector3) -> bool:
 func _unhandled_key_input(event: InputEvent):
  if not event.is_pressed() or event.is_echo(): return
  if event.keycode == KEY_R:
-  hero.position = Vector3(0,0,4.5)
-  health = 5
+  return_requested = true
  if event.keycode == KEY_SPACE and cooldown<=0:
   cooldown = 0.6
   attack_flash = 0.18
@@ -401,8 +468,6 @@ func update_exploration(delta: float):
  cooldown = maxf(0,cooldown-delta)
  invulnerable = maxf(0,invulnerable-delta)
  attack_flash = maxf(0,attack_flash-delta)
- follow_camera.position = hero.position + Vector3(17,20,22)
- follow_camera.look_at(hero.position)
  hero.scale = Vector3.ONE * (1.08 if attack_flash>0 else 1.0)
  for foe in foes:
   var distance = hero.position.distance_to(foe.position)
@@ -413,11 +478,10 @@ func update_exploration(delta: float):
    health -= 1
    invulnerable = 1.3
    if health<=0:
-    hero.position = Vector3(0,0,4.5)
-    health = 5
+    return_to_sanctum()
  var area = 'Central sanctum'
  if hero.position.x < -10: area = 'Grove of echoes — E: attune three obelisks'
  elif hero.position.z < -10: area = 'Ancient crossing'
  elif hero.position.x > 10: area = 'Construct courtyard — SPACE: arcane pulse'
  if hero.position.distance_to(Vector3(15,0,-15))<2: area = 'Sky portal reached — the ruins awaken'
- status.text = area + '   |   Vitality: '+str(health)+'   |   Obelisks: '+str(activated)+'/3   |   WASD · SPACE · E · R'
+ status.text = area + '   |   Vitality: '+str(health)+'   |   Obelisks: '+str(activated)+'/3'
