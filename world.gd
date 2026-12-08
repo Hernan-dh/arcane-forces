@@ -3,6 +3,18 @@ extends Node3D
 var hero: Node3D
 var crystal: Node3D
 var time := 0.0
+var tiles := {}
+var foes: Array[Node3D] = []
+var switches: Array[Node3D] = []
+var activated := 0
+var gate_open := false
+var health := 5
+var cooldown := 0.0
+var invulnerable := 0.0
+var status: Label
+var follow_camera: Camera3D
+var gate: Node3D
+var attack_flash := 0.0
 var stone = []
 var moss: StandardMaterial3D
 var gold: StandardMaterial3D
@@ -78,12 +90,14 @@ func _ready():
  add_child(sun)
  var camera = Camera3D.new()
  camera.projection = Camera3D.PROJECTION_ORTHOGONAL
- camera.size = 21
+ camera.size = 18
+ follow_camera = camera
  camera.position = Vector3(17, 20, 22)
  camera.look_at_from_position(camera.position, Vector3(0, 0, 0), Vector3.UP)
  add_child(camera)
  camera.current = true
  build_world()
+ expand_ruins()
  build_hero()
  build_ui()
 
@@ -262,7 +276,8 @@ func build_ui():
  title.add_theme_color_override('font_color', Color('ffd18a'))
  layer.add_child(title)
  var sub = Label.new()
- sub.text = 'THE FLOATING SANCTUM  /  WASD or arrow keys to move'
+ sub.text = 'WASD / arrows: move    SPACE: arcane pulse    E: attune obelisks    R: return to sanctum'
+ status = sub
  sub.position = Vector2(30,57)
  sub.add_theme_font_size_override('font_size', 13)
  sub.add_theme_color_override('font_color', Color('d3d8e6'))
@@ -281,7 +296,7 @@ func _process(delta):
   input = input.normalized()
   var direction = Vector3(input.x-input.y,0,input.x+input.y).normalized()
   var next = hero.position + direction*delta*4.0
-  if Vector2(next.x,next.z).length() < 6.2 or (abs(next.x)<1.25 and abs(next.z)<10.7) or (abs(next.z)<1.25 and abs(next.x)<10.7):
+  if walkable(next):
    hero.position = next
   hero.rotation.y = atan2(direction.x,direction.z)
 
@@ -290,3 +305,119 @@ func _process(delta):
  var stride = sin(time*12.0)*0.4 if input.length() > 0 else 0.0
  hero.get_node('LegLeft').rotation.x = stride
  hero.get_node('LegRight').rotation.x = -stride
+
+ update_exploration(delta)
+
+func floor_tile(x: int, z: int):
+ var key = Vector2i(x,z)
+ if tiles.has(key): return
+ tiles[key] = true
+ box(self, Vector3(x,-0.23,z), Vector3(0.96,0.45,0.96), stone[absi(x*13+z*7)%4])
+ if (x+z)%3 == 0:
+  box(self, Vector3(x,-1.15,z), Vector3(0.92,1.5,0.92), stone[0])
+
+func island(center: Vector2i, radius: int):
+ for x in range(center.x-radius,center.x+radius+1):
+  for z in range(center.y-radius,center.y+radius+1):
+   if Vector2(x-center.x,z-center.y).length() < radius+0.3:
+    floor_tile(x,z)
+ for offset in [Vector3(-radius+1,0,-2),Vector3(radius-1,0,2)]:
+  pillar(Vector3(center.x,0,center.y)+offset)
+
+func expand_ruins():
+ for x in range(-11,12):
+  for z in range(-11,12):
+   if Vector2(x,z).length()<6.7 or (abs(x)<=1 and abs(z)<=11) or (abs(z)<=1 and abs(x)<=11):
+    tiles[Vector2i(x,z)] = true
+ island(Vector2i(-15,0),5)
+ island(Vector2i(15,0),5)
+ island(Vector2i(0,-15),5)
+ island(Vector2i(15,-15),4)
+ for i in range(0,16):
+  for j in range(-1,2):
+   floor_tile(i,-15+j)
+   floor_tile(15+j,-i)
+ tree(Vector3(-17,0,-3))
+ tree(Vector3(-14,0,3))
+ tree(Vector3(18,0,-17))
+ arch(Vector3(15,0,-12),true)
+ for p in [Vector3(-17,0,1),Vector3(-14,0,-3),Vector3(17,0,3)]: crystals(p)
+ for p in [Vector3(-17,0,0),Vector3(-14,0,-3),Vector3(-13,0,3)]:
+  var obelisk = Node3D.new()
+  obelisk.position = p
+  add_child(obelisk)
+  cylinder(obelisk,Vector3(0,0.2,0),0.65,0.4,stone[0],6)
+  gem(obelisk,Vector3(0,1,0),Vector3(0.5,1.3,0.5),purple)
+  switches.append(obelisk)
+ gate = Node3D.new()
+ gate.position = Vector3(0,0,-10)
+ add_child(gate)
+ box(gate,Vector3(0,1.3,0),Vector3(3,2.6,0.2),purple)
+ for p in [Vector3(14,0,-2),Vector3(17,0,1),Vector3(15,0,-3),Vector3(0,0,-16)]:
+  var foe = Node3D.new()
+  foe.position = p
+  add_child(foe)
+  cylinder(foe,Vector3(0,0.65,0),0.5,1.1,stone[1],5)
+  box(foe,Vector3(0,1.35,0),Vector3(0.65,0.55,0.6),stone[0])
+  gem(foe,Vector3(0,0.85,0.48),Vector3(0.3,0.5,0.2),cyan)
+  foe.set_meta('hp',3)
+  foes.append(foe)
+ # Remote portal is the destination reached by either connected route.
+ arch(Vector3(15,0,-17),true)
+ cylinder(self,Vector3(15,0.06,-15),1.7,0.12,gold,16)
+ gem(self,Vector3(15,1.5,-15),Vector3(1,2.6,1),cyan)
+
+func walkable(p: Vector3) -> bool:
+ if not tiles.has(Vector2i(roundi(p.x),roundi(p.z))): return false
+ if not gate_open and abs(p.x)<1.6 and abs(p.z+10)<0.5: return false
+ return true
+
+func _unhandled_key_input(event: InputEvent):
+ if not event.is_pressed() or event.is_echo(): return
+ if event.keycode == KEY_R:
+  hero.position = Vector3(0,0,4.5)
+  health = 5
+ if event.keycode == KEY_SPACE and cooldown<=0:
+  cooldown = 0.6
+  attack_flash = 0.18
+  for foe in foes.duplicate():
+   if hero.position.distance_to(foe.position)<3.0:
+    foe.set_meta('hp',int(foe.get_meta('hp'))-1)
+    if int(foe.get_meta('hp'))<=0:
+     foes.erase(foe)
+     foe.queue_free()
+ if event.keycode == KEY_E:
+  for obelisk in switches:
+   if not obelisk.has_meta('lit') and hero.position.distance_to(obelisk.position)<1.8:
+    obelisk.set_meta('lit',true)
+    gem(obelisk,Vector3(0,1.8,0),Vector3(0.3,0.5,0.3),gold)
+    activated += 1
+    if activated == 3:
+     gate_open = true
+     gate.hide()
+    break
+
+func update_exploration(delta: float):
+ cooldown = maxf(0,cooldown-delta)
+ invulnerable = maxf(0,invulnerable-delta)
+ attack_flash = maxf(0,attack_flash-delta)
+ follow_camera.position = hero.position + Vector3(17,20,22)
+ follow_camera.look_at(hero.position)
+ hero.scale = Vector3.ONE * (1.08 if attack_flash>0 else 1.0)
+ for foe in foes:
+  var distance = hero.position.distance_to(foe.position)
+  if distance<7 and distance>0.9:
+   var next = foe.position.move_toward(hero.position,delta*1.5)
+   if walkable(next): foe.position = next
+  if distance<1 and invulnerable<=0:
+   health -= 1
+   invulnerable = 1.3
+   if health<=0:
+    hero.position = Vector3(0,0,4.5)
+    health = 5
+ var area = 'Central sanctum'
+ if hero.position.x < -10: area = 'Grove of echoes — E: attune three obelisks'
+ elif hero.position.z < -10: area = 'Ancient crossing'
+ elif hero.position.x > 10: area = 'Construct courtyard — SPACE: arcane pulse'
+ if hero.position.distance_to(Vector3(15,0,-15))<2: area = 'Sky portal reached — the ruins awaken'
+ status.text = area + '   |   Vitality: '+str(health)+'   |   Obelisks: '+str(activated)+'/3   |   WASD · SPACE · E · R'
