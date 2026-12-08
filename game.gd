@@ -36,6 +36,9 @@ func _ready():
 	ruins.track_player(hero)
 	hero.vitals.defeated.connect(_request_recovery)
 	combat.spells.configure(hero.vitals, hero.mana, combat.projectiles)
+	combat.spells.cast_started.connect(hero.visuals.begin_cast)
+	combat.spells.payload_released.connect(hero.visuals.release_cast)
+	combat.spells.cast_finished.connect(hero.visuals.finish_cast)
 	hud.bind_resources(hero)
 	hud.bind_loadout(combat.spells.loadout)
 	_live_aim.direction = hero.global_basis.z
@@ -88,6 +91,7 @@ func _physics_process(delta: float):
 	combat.advance(hero.vitals, delta)
 	if in_training:
 		training.encounter.advance(hero.vitals, delta)
+	hero.animate(delta, spells.active_progress())
 
 func _process(_delta: float):
 	update_hud()

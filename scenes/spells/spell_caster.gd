@@ -9,6 +9,10 @@ const ManaPool = preload("res://scenes/player/mana_pool.gd")
 const Queries = preload("res://scenes/combat/combat_queries.gd")
 const Visuals = preload("res://scenes/spells/spell_visuals.gd")
 
+signal cast_started(spell: Spell, aim: Aim)
+signal payload_released(spell: Spell, direction: Vector3)
+signal cast_finished
+
 enum State { READY, CASTING, CHANNELING, COOLDOWN, BUSY, LOW_MANA, HEALTH_FULL, NO_TARGET, OUT_OF_RANGE, BLOCKED, UNAVAILABLE }
 
 @export var loadout: Array[Spell] = []
@@ -88,6 +92,7 @@ func try_cast(spell: Spell, aim: Aim) -> State:
 	active = spell
 	_locked_aim = aim
 	_windup_left = maxf(0.0, spell.cast_time)
+	cast_started.emit(spell, aim)
 	if _windup_left == 0.0:
 		_release()
 	_update_marker()
@@ -170,6 +175,12 @@ func _fire_payload() -> bool:
 	cast.visuals = _visuals
 	if not _mana.spend(spell.mana_cost):
 		return false
+	var pose_direction := Vector3.ZERO
+	if spell.aim_mode == Spell.AimMode.DIRECTIONAL or spell.aim_mode == Spell.AimMode.TARGETED:
+		pose_direction = cast.direction
+	elif _uses_cursor_area(spell):
+		pose_direction = cast.center - _caster.body.global_position
+	payload_released.emit(spell, pose_direction)
 	for effect in spell.effects:
 		effect.apply(cast)
 	return true
@@ -219,6 +230,7 @@ func _clear_cast():
 	_windup_left = 0.0
 	_channel_live = false
 	_marker.hide()
+	cast_finished.emit()
 
 func _interrupt_on_hit(_origin: Vector3):
 	if active != null and active.interrupt_on_hit:

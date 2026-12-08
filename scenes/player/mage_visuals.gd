@@ -1,17 +1,10 @@
-extends Node3D
+extends "res://scenes/player/mage_animation.gd"
 
 const Meshes = preload("res://scenes/player/mage_meshes.gd")
 const Cloth = preload("res://assets/shaders/mage_cloak.gdshader")
 const Crystal = preload("res://assets/ruins/crystal.tres")
 const CrystalMaterial = preload("res://assets/materials/crystal_aqua.tres")
 
-const HIP_HEIGHT := 0.881
-const HIP_WIDTH := 0.131
-const THIGH := 0.384
-const SHIN := 0.380
-const ANKLE_HEIGHT := 0.132
-const UPPER_ARM := 0.268
-const FOREARM := 0.235
 const GOLD := Color("#ce8842")
 
 var seams := _material(Color("#562539"))
@@ -21,79 +14,15 @@ var leather := _material(Color("#5e3d34"))
 var dark_leather := _material(Color("#433038"))
 var trousers := _material(Color("#383546"))
 var gold := _material(GOLD, 0.46)
-var cloak := ShaderMaterial.new()
-var stride_phase := 0.0
-var idle_phase := 0.0
-var stride := 0.0
-var travel := Vector3.BACK
-
-@onready var body: Node3D = $Body
-@onready var left_hip: Node3D = $LegLeft
-@onready var right_hip: Node3D = $LegRight
-@onready var free_arm: Node3D = $Body/FreeArm
-@onready var staff_arm: Node3D = $Body/StaffArm
-@onready var staff_elbow: Node3D = $Body/StaffArm/Elbow
-@onready var staff: Node3D = $Body/StaffArm/Elbow/Hand/Staff
-@onready var focus: MeshInstance3D = $Body/StaffArm/Elbow/Hand/Staff/Focus
 
 func _ready():
 	_build_torso()
 	_build_cloak()
 	_build_hood()
+	_build_scarf_ends()
 	_build_limbs()
 	_build_staff()
 	reset_pose()
-
-func advance(displacement: Vector3, delta: float):
-	displacement.y = 0.0
-	var distance := displacement.length()
-	if distance > 0.0005:
-		travel = travel.lerp(displacement / distance, 1.0 - exp(-16.0 * delta)).normalized()
-	stride_phase = fmod(stride_phase + distance * 3.15, TAU)
-	idle_phase = fmod(idle_phase + delta * 2.2, TAU)
-	var effort := clampf(distance / (maxf(delta, 0.001) * 3.7), 0.0, 1.0)
-	stride = lerpf(stride, effort, 1.0 - exp(-15.0 * delta))
-	_pose()
-	focus.rotate_y(delta * 0.85)
-
-func reset_pose():
-	stride_phase = 0.0
-	stride = 0.0
-	travel = Vector3.BACK
-	_pose()
-
-func _pose():
-	var sway := sin(stride_phase) * stride
-	body.position.y = sin(idle_phase) * 0.007 - stride * (0.021 + 0.013 * cos(stride_phase * 2.0))
-	_pose_leg(left_hip, -1.0, stride_phase)
-	_pose_leg(right_hip, 1.0, stride_phase + PI)
-	free_arm.rotation.x = 0.08 + sway * travel.z * 0.35
-	free_arm.rotation.z = -0.14 - absf(sway * travel.x) * 0.14
-	staff_arm.rotation.x = -0.12 - sway * travel.z * 0.12
-	staff_arm.rotation.z = 0.25 + sway * travel.x * 0.08
-	# Counter-rotate at the wrist so the shaft stays upright while the arm swings.
-	staff.basis = (staff_arm.basis * staff_elbow.basis).inverse() * Basis.from_euler(Vector3(-0.075, 0.0, -0.12))
-	cloak.set_shader_parameter("sway", sway * 0.045 - travel.x * stride * 0.038)
-	cloak.set_shader_parameter("trail", stride * (0.055 + maxf(travel.z, 0.0) * 0.10))
-
-func _pose_leg(hip: Node3D, side: float, phase: float):
-	var knee_joint := hip.get_node("Knee") as Node3D
-	var foot := knee_joint.get_node("Foot") as Node3D
-	hip.position = Vector3(side * HIP_WIDTH, HIP_HEIGHT + body.position.y, 0)
-	var step_axis := Vector3(travel.x * 0.66, 0, travel.z)
-	var ankle := Vector3(side * (HIP_WIDTH + 0.027), ANKLE_HEIGHT, 0.036)
-	ankle += step_axis * (cos(phase) * 0.251 * stride)
-	ankle.y += maxf(-sin(phase), 0) * 0.115 * stride
-	var offset := ankle - hip.position
-	var length := minf(offset.length(), THIGH + SHIN - 0.002)
-	var axis := offset.normalized()
-	var bend := (Vector3.BACK - axis * axis.z).normalized()
-	var along := (THIGH * THIGH - SHIN * SHIN + length * length) / (2.0 * length)
-	var knee := axis * along + bend * sqrt(maxf(0.0, THIGH * THIGH - along * along))
-	var shin := Basis(Quaternion(Vector3.DOWN, (axis * length - knee).normalized()))
-	hip.basis = Basis(Quaternion(Vector3.DOWN, knee.normalized()))
-	knee_joint.basis = hip.basis.inverse() * shin
-	foot.basis = shin.inverse() * Basis(Vector3.UP, side * 0.10)
 
 func _build_torso():
 	_loft(body, "FittedTunic", [
@@ -135,7 +64,6 @@ func _build_torso():
 
 func _build_cloak():
 	cloak.shader = Cloth
-	var mantle := ShaderMaterial.new()
 	mantle.shader = Cloth
 	mantle.set_shader_parameter("garment", 1)
 	mantle.set_shader_parameter("cloth_color", Color("#972e43"))
@@ -201,7 +129,7 @@ func _build_hood():
 	hood.shader = Cloth
 	hood.set_shader_parameter("garment", 2)
 	hood.set_shader_parameter("cloth_color", Color("#801f35"))
-	_piece(body, "SculptedHood", Meshes.surface(shell, true), hood)
+	_piece(head, "SculptedHood", Meshes.surface(shell, true), hood)
 	_loft(body, "HoodCollar", [
 		Vector4(1.552, 0.108, 0.103, -0.029), Vector4(1.588, 0.125, 0.113, -0.035),
 		Vector4(1.640, 0.122, 0.114, -0.042), Vector4(1.701, 0.136, 0.119, -0.034),
@@ -209,22 +137,23 @@ func _build_hood():
 	], seams)
 	recess.append(_hood_ring(opening, Vector3(0, 1.781, 0.006), Vector2.ONE, 1.0))
 	recess.append(_hood_ring(opening, Vector3(0, 1.776, -0.027), Vector2(0.89, 0.93), 1.0))
-	_piece(body, "HoodLining", Meshes.surface(recess, true), seams)
+	_piece(head, "HoodLining", Meshes.surface(recess, true), seams)
 	recess[0] = recess[1]
 	recess[1] = _hood_ring(opening, Vector3(0, 1.773, 0.103), Vector2(0.012, 0.014), 0.0)
 	var shadow := _material(Color("#160f21"))
 	shadow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_piece(body, "ShadowedFace", Meshes.surface(recess, true, true), shadow)
-	_piece(body, "HoodBinding", Meshes.binding(opening, PackedVector2Array([Vector2(0.013, 0.012)]), true), gold)
+	_piece(head, "ShadowedFace", Meshes.surface(recess, true, true), shadow)
+	_piece(head, "HoodBinding", Meshes.binding(opening, PackedVector2Array([Vector2(0.013, 0.012)]), true), gold)
 	var glow := _material(Color("#ffd447"))
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.emission_enabled = true
 	glow.emission = Color("#ffad24")
 	glow.emission_energy_multiplier = 0.33
 	for side in [-1.0, 1.0]:
-		var eye := _oval(body, "LanternEye", Vector3(side * 0.059, 1.784, 0.166),
+		var eye := _oval(head, "LanternEye", Vector3(side * 0.059, 1.784, 0.166),
 			Vector3(0.037, 0.069, 0.025), glow)
 		eye.rotation.z = side * -0.09
+		eyes.append(eye)
 	var scarf := _loft(body, "WrappedScarf", [
 		Vector4(1.466, 0.116, 0.104, 0.030), Vector4(1.491, 0.146, 0.130, 0.028),
 		Vector4(1.515, 0.167, 0.153, 0.032), Vector4(1.546, 0.173, 0.154, 0.018),
@@ -246,6 +175,25 @@ func _hood_ring(opening: PackedVector3Array, center: Vector3, scale_xy: Vector2,
 		ring.append(center + Vector3(point.x * scale_xy.x, (point.y - 1.781) * scale_xy.y, point.z * depth))
 	ring.append(ring[0])
 	return ring
+
+func _build_scarf_ends():
+	scarf_ends.shader = Cloth
+	scarf_ends.set_shader_parameter("garment", 3)
+	scarf_ends.set_shader_parameter("cloth_color", Color("#bb9575"))
+	for side: float in [-1.0, 1.0]:
+		var rows: Array[PackedVector3Array] = []
+		var length_scale := 1.0 if side < 0.0 else 0.76
+		for row in range(8):
+			var t := float(row) / 7.0
+			var center := Vector3(-0.095 - 0.14 * t + side * (0.019 + t * 0.028),
+				1.548 - t * t * 0.238 * length_scale, -0.114 - t * 0.20 * length_scale)
+			var width := lerpf(0.034, 0.021, t)
+			rows.append(PackedVector3Array([
+				center + Vector3(-width, 0.005, 0.005),
+				center + Vector3(0, 0.009 + t * 0.008, -0.012),
+				center + Vector3(width, -t * 0.031, 0.0),
+			]))
+		_piece(body, "ScarfTail", Meshes.surface(rows), scarf_ends)
 
 func _build_limbs():
 	var thigh_mesh := Meshes.loft([

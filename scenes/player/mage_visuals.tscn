@@ -19,6 +19,8 @@ script = ExtResource("Rig")
 
 [node name="Body" type="Node3D" parent="."]
 
+[node name="Head" type="Node3D" parent="Body"]
+
 [node name="FreeArm" type="Node3D" parent="Body"]
 position = Vector3(-0.248, 1.423, 0.026)
 

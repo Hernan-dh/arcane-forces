@@ -8,6 +8,7 @@ const MageVisuals = preload("res://scenes/player/mage_visuals.gd")
 @export var aim_dead_zone := 0.18
 
 var aim_cursor := Vector2(-1, -1)
+var _movement := Vector3.ZERO
 
 @onready var visuals: MageVisuals = $Visuals
 @onready var vitals: Combatant = $Combatant
@@ -32,7 +33,11 @@ func move(delta: float, view_basis: Basis):
 	var start := global_position
 	var speed := move_speed * vitals.effects.movement_multiplier
 	move_with_gravity((right * movement.x + down * movement.y) * speed, delta)
-	visuals.advance(global_basis.inverse() * (global_position - start), delta)
+	_movement = global_position - start
+
+func animate(delta: float, cast_progress: float):
+	visuals.advance(global_basis.inverse() * _movement, delta, cast_progress)
+	_movement = Vector3.ZERO
 
 func aim_at_cursor(camera: Camera3D):
 	if not get_viewport().get_visible_rect().has_point(aim_cursor):
@@ -50,6 +55,7 @@ func aim_at_cursor(camera: Camera3D):
 
 func teleport_to(point: Vector3):
 	velocity = Vector3.ZERO
+	_movement = Vector3.ZERO
 	global_position = point
 	visuals.reset_pose()
 	force_update_transform()
