@@ -2,15 +2,14 @@ extends "res://physics/character_motion.gd"
 
 const Combatant = preload("res://scenes/combat/combatant.gd")
 const ManaPool = preload("res://scenes/player/mana_pool.gd")
+const MageVisuals = preload("res://scenes/player/mage_visuals.gd")
 
 @export var move_speed := 4.0
 @export var aim_dead_zone := 0.18
 
-var walk_phase := 0.0
 var aim_cursor := Vector2(-1, -1)
 
-@onready var left_leg: Node3D = $Visuals/LegLeft
-@onready var right_leg: Node3D = $Visuals/LegRight
+@onready var visuals: MageVisuals = $Visuals
 @onready var vitals: Combatant = $Combatant
 @onready var mana: ManaPool = $ManaPool
 
@@ -33,12 +32,7 @@ func move(delta: float, view_basis: Basis):
 	var start := global_position
 	var speed := move_speed * vitals.effects.movement_multiplier
 	move_with_gravity((right * movement.x + down * movement.y) * speed, delta)
-	var displacement := global_position - start
-	var moved := Vector2(displacement.x, displacement.z).length()
-	walk_phase += moved * 3.0
-	var stride := sin(walk_phase) * 0.4 if moved > 0.0 else 0.0
-	left_leg.rotation.x = stride
-	right_leg.rotation.x = -stride
+	visuals.advance(global_basis.inverse() * (global_position - start), delta)
 
 func aim_at_cursor(camera: Camera3D):
 	if not get_viewport().get_visible_rect().has_point(aim_cursor):
@@ -57,5 +51,6 @@ func aim_at_cursor(camera: Camera3D):
 func teleport_to(point: Vector3):
 	velocity = Vector3.ZERO
 	global_position = point
+	visuals.reset_pose()
 	force_update_transform()
 	reset_physics_interpolation()
