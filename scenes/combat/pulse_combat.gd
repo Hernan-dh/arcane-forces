@@ -1,7 +1,7 @@
 extends Node3D
-## Coordinates the mage's spells and the sanctum's construct encounter.
+## Coordinates the mage's spells and the sanctum's enemy encounters.
 
-const Construct = preload("res://scenes/enemies/construct.gd")
+const Enemy = preload("res://scenes/enemies/enemy.gd")
 const Mage = preload("res://scenes/player/player.gd")
 const AreaDamage = preload("res://scenes/combat/area_damage.gd")
 const Projectile = preload("res://scenes/combat/projectile.gd")
@@ -59,16 +59,11 @@ func advance(player: Mage, delta: float):
 	mend_time_left = maxf(0.0, mend_time_left - delta)
 	attack_flash = maxf(0.0, attack_flash - delta)
 	player.show_pulse(attack_flash > 0.0)
-	var space := get_world_3d().direct_space_state
 	for child in get_children():
-		var enemy := child as Construct
+		var enemy := child as Enemy
 		if enemy == null or enemy.is_queued_for_deletion():
 			continue
-		var in_contact := enemy.pursue(player.global_position, delta)
-		if in_contact and not player.vitals.effects.blocks_damage and Queries.clear_between(
-			space, player.vitals.hit_center(), enemy.vitals.hit_center(), Layers.WORLD | Layers.PROPS
-		):
-			player.vitals.receive_damage(1, enemy.vitals.team, enemy.global_position)
+		enemy.advance(player.vitals, delta, projectiles)
 
 func _push_props(center: Vector3):
 	var space := get_world_3d().direct_space_state

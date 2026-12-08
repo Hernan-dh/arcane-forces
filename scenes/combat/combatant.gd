@@ -8,7 +8,7 @@ signal defeated
 const Effect = preload("res://scenes/combat/status_effect.gd")
 const Effects = preload("res://scenes/combat/status_effects.gd")
 
-enum Team { NEUTRAL, MAGE, CONSTRUCT }
+enum Team { NEUTRAL, MAGE, ENEMY }
 
 @export_range(1, 500, 1, "or_greater") var max_health := 5
 @export var team := Team.NEUTRAL

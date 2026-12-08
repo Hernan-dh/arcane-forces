@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="Base"]
+[ext_resource type="Script" path="res://scenes/enemies/shade.gd" id="Behavior"]
+[ext_resource type="Script" path="res://scenes/combat/area_damage.gd" id="Area"]
+[ext_resource type="Resource" path="res://scenes/enemies/wither.tres" id="Wither"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_variant"]
+radius = 0.34
+height = 1.75
+
+[node name="Shade" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+enemy_name = "Shade"
+move_speed = 2.38
+aggro_range = 6.8
+knockback_speed = 2.85
+attack_damage = 1
+
+[node name="BodyCollision" parent="." index="0"]
+position = Vector3(0, 0.875, 0)
+shape = SubResource("Shape_variant")
+
+[node name="Combatant" parent="." index="1"]
+max_health = 3
+
+[node name="Visuals" parent="." index="2"]
+form = 1
+
+[node name="HealthLabel" parent="." index="5"]
+position = Vector3(0, 2.35, 0)
+
+[node name="Swipe" type="Node3D" parent="." index="6"]
+script = ExtResource("Area")
+target_mask = 2
+cover_mask = 9
+effect_on_hit = ExtResource("Wither")

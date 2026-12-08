@@ -1,79 +1,24 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/combat/combatant.tscn" id="Combatant"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="Base"]
+[ext_resource type="Script" path="res://scenes/enemies/construct.gd" id="Behavior"]
+[ext_resource type="Script" path="res://scenes/combat/area_damage.gd" id="Area"]
 
-[ext_resource type="Script" path="res://scenes/enemies/construct.gd" id="Script_behaviour"]
+[node name="ArcaneConstruct" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+enemy_name = "Arcane Construct"
+move_speed = 1.25
+aggro_range = 6.3
+knockback_speed = 0.95
+attack_damage = 2
 
-[ext_resource type="Material" path="res://assets/materials/stone_1.tres" id="1_oe85e"]
-[ext_resource type="Material" path="res://assets/materials/stone_0.tres" id="2_qje3u"]
-[ext_resource type="Material" path="res://assets/materials/cyan.tres" id="3_hehmh"]
+[node name="Combatant" parent="." index="1"]
+max_health = 7
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_yy43x"]
-height = 1.1
-radial_segments = 5
+[node name="HealthLabel" parent="." index="5"]
+position = Vector3(0, 2.56, 0)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1ithi"]
-size = Vector3(0.65, 0.55, 0.6)
-
-[sub_resource type="PrismMesh" id="PrismMesh_y71d8"]
-
-[sub_resource type="CapsuleShape3D" id="Shape_body"]
-radius = 0.43
-height = 1.6
-
-[sub_resource type="StandardMaterial3D" id="Material_frost"]
-shading_mode = 0
-albedo_color = Color(0.32, 0.84, 1, 1)
-emission_enabled = true
-emission = Color(0.14, 0.52, 0.82, 1)
-
-[sub_resource type="TorusMesh" id="Mesh_frost"]
-material = SubResource("Material_frost")
-inner_radius = 0.57
-outer_radius = 0.63
-rings = 24
-ring_segments = 6
-
-[node name="Construct" type="CharacterBody3D" unique_id=657987813]
-collision_layer = 4
-collision_mask = 15
-floor_snap_length = 0.28
-script = ExtResource("Script_behaviour")
-
-[node name="StoneBody" type="MeshInstance3D" parent="." unique_id=410235069]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
-material_override = ExtResource("1_oe85e")
-mesh = SubResource("CylinderMesh_yy43x")
-
-[node name="StoneHead" type="MeshInstance3D" parent="." unique_id=1184497886]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-material_override = ExtResource("2_qje3u")
-mesh = SubResource("BoxMesh_1ithi")
-
-[node name="CrystalCore" type="MeshInstance3D" parent="." unique_id=353164676]
-transform = Transform3D(0.3, 0, 0, 0, 0.5, 0, 0, 0, 0.2, 0, 0.85, 0.48)
-material_override = ExtResource("3_hehmh")
-mesh = SubResource("PrismMesh_y71d8")
-
-[node name="BodyCollision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.8, 0)
-shape = SubResource("Shape_body")
-
-[node name="Combatant" parent="." instance=ExtResource("Combatant")]
-max_health = 3
-team = 2
-
-[node name="FrostRing" type="MeshInstance3D" parent="."]
-visible = false
-position = Vector3(0, 0.075, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_frost")
-
-[node name="HealthLabel" type="Label3D" parent="."]
-visible = false
-position = Vector3(0, 1.98, 0)
-billboard = 1
-modulate = Color(1, 0.8, 0.55, 1)
-font_size = 24
-outline_size = 7
-pixel_size = 0.008
+[node name="Slam" type="Node3D" parent="." index="6"]
+script = ExtResource("Area")
+target_mask = 2
+cover_mask = 9

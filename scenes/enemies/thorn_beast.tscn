@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="Base"]
+[ext_resource type="Script" path="res://scenes/enemies/thorn_beast.gd" id="Behavior"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_variant"]
+radius = 0.49
+height = 1.29
+
+[sub_resource type="PlaneMesh" id="Mesh_charge"]
+size = Vector2(2, 2)
+
+[node name="ThornBeast" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+enemy_name = "Thorn Beast"
+move_speed = 2.18
+aggro_range = 6.5
+knockback_speed = 1.65
+attack_damage = 2
+
+[node name="BodyCollision" parent="." index="0"]
+position = Vector3(0, 0.645, 0)
+shape = SubResource("Shape_variant")
+
+[node name="Combatant" parent="." index="1"]
+max_health = 5
+
+[node name="Visuals" parent="." index="2"]
+form = 2
+
+[node name="Telegraph" parent="." index="4"]
+mesh = SubResource("Mesh_charge")
+
+[node name="HealthLabel" parent="." index="5"]
+position = Vector3(0, 1.94, 0)

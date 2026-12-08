@@ -7,3 +7,5 @@
 - Create a resource using `status_effect.gd` to define a duration, movement multiplier, or damage protection. Applying the same key refreshes its timer. Different movement modifiers multiply, and hosts can read the combined multiplier from their combatant's effects component.
 
 The sanctum uses these components for Frost Bolt, Pulse, Mend, and the ward that briefly protects the mage after a hit.
+
+Enemy scenes live in `scenes/enemies/`. Instance one directly under `Combat` in the main scene to join the encounter. Each enemy uses the shared movement and combatant components, with its own attack script and inspector settings.

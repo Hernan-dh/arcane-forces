@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="Base"]
+[ext_resource type="Script" path="res://scenes/enemies/spell_drone.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/arcane_bolt.tscn" id="Bolt"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_variant"]
+radius = 0.38
+height = 1.75
+
+[node name="SpellDrone" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+enemy_name = "Spell Drone"
+move_speed = 1.82
+aggro_range = 9.0
+knockback_speed = 2.15
+attack_damage = 1
+bolt_scene = ExtResource("Bolt")
+
+[node name="BodyCollision" parent="." index="0"]
+position = Vector3(0, 0.875, 0)
+shape = SubResource("Shape_variant")
+
+[node name="Combatant" parent="." index="1"]
+max_health = 4
+
+[node name="Visuals" parent="." index="2"]
+form = 3
+
+[node name="HealthLabel" parent="." index="5"]
+position = Vector3(0, 2.4, 0)
