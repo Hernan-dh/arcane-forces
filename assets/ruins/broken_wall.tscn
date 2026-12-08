@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/ruins/broken_wall.gd" id="1"]
+
+[node name="BrokenWall" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")

@@ -7,10 +7,10 @@ shader = ExtResource("WardShader")
 shader_parameter/barrier = true
 
 [sub_resource type="QuadMesh" id="Mesh_ward"]
-size = Vector2(3, 2.6)
+size = Vector2(9, 2.6)
 
 [sub_resource type="BoxShape3D" id="Shape_barrier"]
-size = Vector3(3, 2.6, 0.2)
+size = Vector3(9, 2.6, 0.2)
 
 [node name="RuneGate" type="StaticBody3D" unique_id=1372496405]
 collision_mask = 0

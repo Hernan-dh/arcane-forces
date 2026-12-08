@@ -9,6 +9,7 @@ const LEAVES := [Color("#531a36"), Color("#861c39"), Color("#bf3439"), Color("#e
 
 var player: Node3D
 var canopy_material := ShaderMaterial.new()
+var revealing := false
 
 func _ready():
 	var rng := RandomNumberGenerator.new()
@@ -44,14 +45,16 @@ func _ready():
 	sprays.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _process(_delta: float):
-	# Nearby canopy in front of the mage fades at screen scale, even on a bridge.
-	if is_instance_valid(player):
+	var nearby := is_instance_valid(player) and player.global_position.distance_squared_to(global_position) < 64.0
+	if nearby != revealing:
+		revealing = nearby
+		canopy_material.set_shader_parameter("reveal_player", revealing)
+	if revealing:
 		var center := player.get_global_transform_interpolated().origin + Vector3.UP * 0.95
 		canopy_material.set_shader_parameter("player_center", center)
 
 func track_player(target: Node3D):
 	player = target
-	canopy_material.set_shader_parameter("reveal_player", is_instance_valid(target))
 
 func _spray(
 	center: Vector3, rng: RandomNumberGenerator,

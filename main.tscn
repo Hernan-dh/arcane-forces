@@ -32,16 +32,22 @@ position = Vector3(0, 0, 4.5)
 [node name="Combat" parent="." instance=ExtResource("6")]
 
 [node name="ArcaneConstruct" parent="Combat" instance=ExtResource("4")]
-position = Vector3(14, 0, -2)
+position = Vector3(24, 0, -2)
 
 [node name="ThornBeast" parent="Combat" instance=ExtResource("9")]
-position = Vector3(18, 0, 1.75)
+position = Vector3(32, 0, 5)
 
 [node name="Shade" parent="Combat" instance=ExtResource("8")]
-position = Vector3(0, 0, -16)
+position = Vector3(-4, 0, -29)
 
 [node name="SpellDrone" parent="Combat" instance=ExtResource("10")]
-position = Vector3(17.7, 0, -14.5)
+position = Vector3(32, 0, -26)
+
+[node name="CrimsonwoodThornBeast" parent="Combat" instance=ExtResource("9")]
+position = Vector3(-31, 0, -6)
+
+[node name="SkywaterConstruct" parent="Combat" instance=ExtResource("4")]
+position = Vector3(34.5, 0, 24)
 
 [node name="IsometricCamera" parent="." instance=ExtResource("5")]
 

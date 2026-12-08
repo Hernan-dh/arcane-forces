@@ -6,5 +6,5 @@
 physics_interpolation_mode = 2
 projection = 1
 current = true
-size = 18.0
+size = 23.0
 script = ExtResource("1")

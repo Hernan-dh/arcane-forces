@@ -5,7 +5,7 @@ const Meshes = preload("res://assets/ruins/stylized_meshes.gd")
 const WaterShader = preload("res://assets/shaders/shallow_water.gdshader")
 const Stone = preload("res://assets/materials/stone_1.tres")
 
-@export_range(0.5, 4.0, 0.05) var radius := 1.35
+@export_range(0.5, 12.0, 0.05) var radius := 1.35
 @export_range(0.25, 1.0, 0.01) var wading_speed := 0.66
 
 const SURFACE_HEIGHT := 0.09
@@ -87,11 +87,13 @@ func _build_surface():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(radius * 1000)
 	var blocks: Array[Transform3D] = []
-	for i in range(13):
+	var count := maxi(13, ceili(radius * 5.0))
+	for i in range(count):
 		if i % 5 == 1 or i % 7 == 0:
 			continue
-		var angle := TAU * i / 13.0
+		var angle := TAU * i / count
 		var point := Vector3(cos(angle), 0.037, sin(angle)) * (radius + 0.015)
-		var profile := Vector3(rng.randf_range(0.21, 0.35), rng.randf_range(0.06, 0.12), 0.18)
+		var span := minf(radius * 0.22, 1.05)
+		var profile := Vector3(rng.randf_range(0.72, 1.35) * span, rng.randf_range(0.06, 0.15), span * 0.64)
 		blocks.append(Transform3D(Basis(Vector3.UP, -angle + PI / 2.0).scaled(profile), point))
 	Meshes.batch(self, "BasinStones", Meshes.flagstone(0.21), Stone, blocks)

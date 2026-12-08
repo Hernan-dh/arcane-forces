@@ -1,6 +1,7 @@
 extends Node3D
 
 const Geometry = preload("res://assets/ruins/geometry.gd")
+const Layout = preload("res://scenes/environment/ruins_layout.gd")
 const SanctumArt = preload("res://scenes/environment/sanctum_art.gd")
 const Maple = preload("res://assets/ruins/red_tree.gd")
 const LOWER_STONE = preload("res://assets/materials/stone_0.tres")
@@ -20,15 +21,17 @@ var crystal_time := 0.0
 @onready var art: SanctumArt = $SanctumArt
 
 func _ready():
-	_build_sanctum_floor()
+	tiles = Layout.generate()
+	gate.position = Layout.GATE
 	_build_altar()
-	_build_outer_islands()
 	_build_floor_collision()
 	_add_walkable_platform(Vector3.ZERO, 2.35, 0.14, 0.22)
 	_add_walkable_platform(Vector3(0, 0.14, 0), 1.9, 0.07, 0.15)
-	_add_walkable_platform(Vector3(15, 0, -15), 1.7, 0.12, 0.2)
+	_add_walkable_platform(Layout.PORTAL, 1.7, 0.12, 0.2)
 	_add_crystal_collision(Vector3(0, 1.35, 0), 0.34, 1.8)
-	_add_crystal_collision(Vector3(15, 1.5, -15), 0.4, 2.6)
+	_add_crystal_collision(Layout.PORTAL + Vector3.UP * 1.5, 0.4, 2.6)
+	Geometry.cylinder(self, Layout.PORTAL + Vector3.UP * 0.06, 1.7, 0.12, LOWER_STONE, 24)
+	_add_shard(self, Layout.PORTAL + Vector3.UP * 1.5, Vector3(1, 2.6, 1))
 	art.build(tiles)
 
 func _process(delta: float):
@@ -41,18 +44,6 @@ func track_player(target: Node3D):
 		var maple := node as Maple
 		if maple != null:
 			maple.track_player(target)
-
-func _build_sanctum_floor():
-	# Tile footprints are shared by the render layer and floor collision.
-	for x in range(-7, 8):
-		for z in range(-7, 8):
-			var distance := Vector2(x, z).length()
-			if distance < 6.7 or abs(x) <= 1 or abs(z) <= 1:
-				tiles[Vector2i(x, z)] = true
-	for i in range(7, 12):
-		for j in range(-1, 2):
-			for point: Vector2i in [Vector2i(i, j), Vector2i(-i, j), Vector2i(j, i), Vector2i(j, -i)]:
-				tiles[point] = true
 
 func _build_altar():
 	# Concentric ritual dais inlaid with glowing lines.
@@ -82,24 +73,6 @@ func _add_shard(parent: Node3D, point: Vector3, size: Vector3) -> MeshInstance3D
 	shard.position = point
 	parent.add_child(shard)
 	return shard
-
-func _add_island(center: Vector2i, radius: int):
-	for x in range(center.x - radius, center.x + radius + 1):
-		for z in range(center.y - radius, center.y + radius + 1):
-			if Vector2(x - center.x, z - center.y).length() < radius + 0.3:
-				tiles[Vector2i(x, z)] = true
-
-func _build_outer_islands():
-	_add_island(Vector2i(-15, 0), 5)
-	_add_island(Vector2i(15, 0), 5)
-	_add_island(Vector2i(0, -15), 5)
-	_add_island(Vector2i(15, -15), 4)
-	for i in range(16):
-		for j in range(-1, 2):
-			tiles[Vector2i(i, -15 + j)] = true
-			tiles[Vector2i(15 + j, -i)] = true
-	Geometry.cylinder(self, Vector3(15, 0.06, -15), 1.7, 0.12, LOWER_STONE, 24)
-	_add_shard(self, Vector3(15, 1.5, -15), Vector3(1, 2.6, 1))
 
 func _build_floor_collision():
 	# Merge adjacent tiles into solid rectangles. The seams in the flagstone
@@ -166,12 +139,20 @@ func obelisk_count() -> int:
 
 func area_name(world_point: Vector3) -> String:
 	var point := to_local(world_point)
-	if point.distance_to(Vector3(15, 0, -15)) < 2.0:
-		return "Sky portal reached — the ruins awaken"
-	if point.x < -10.0:
-		return "Grove of echoes — E: attune three obelisks"
-	if point.z < -10.0:
-		return "Ancient crossing"
-	if point.x > 10.0:
-		return "Construct courtyard — SPACE: arcane pulse"
-	return "Central sanctum"
+	if point.distance_squared_to(Layout.HOLLOW) < 16.0:
+		return "Hidden grove · Maple Hollow"
+	if point.distance_squared_to(Layout.VAULT) < 20.0:
+		return "Hidden ruin · Relic Court"
+	if point.distance_squared_to(Layout.PORTAL) < 6.25:
+		return "Sky portal reached"
+	if point.x > 15.0 and point.z < -16.0:
+		return "Sky Portal Terrace"
+	if point.z < -17.0 and point.x > -19.0:
+		return "Broken Archives"
+	if point.x < -12.0:
+		return "Crimsonwood · E to attune the obelisks" if attuned_count < obelisk_count() else "Crimsonwood"
+	if point.x > 12.0 and point.z > 14.0:
+		return "Skywater Lake"
+	if point.x > 12.0:
+		return "Sunstone Bastion"
+	return "Central Sanctum"

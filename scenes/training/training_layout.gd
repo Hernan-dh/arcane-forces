@@ -13,6 +13,7 @@ const HALF_WIDTH := 9.5
 const FRONT := -8.0
 const REAR := 8.0
 const BRIDGE_START := -11.0
+const APRON_HALF_WIDTH := 3
 
 var floor_centers := PackedVector3Array()
 
@@ -46,7 +47,7 @@ func _build_floor():
 			floor_centers.append(center)
 			var stone := Transform3D(Basis.from_scale(span), center + Vector3.DOWN * 0.20)
 			groups[color_index].append(stone)
-	for x in range(-1, 2):
+	for x in range(-APRON_HALF_WIDTH, APRON_HALF_WIDTH + 1):
 		for z in range(int(BRIDGE_START), int(FRONT)):
 			var center := Vector3(x, 0, z + 0.5)
 			floor_centers.append(center)
@@ -58,7 +59,8 @@ func _build_floor():
 		transforms.assign(groups[i])
 		Meshes.batch(self, "Paving%d" % i, paving, [DarkStone, Stone, WarmStone][i], transforms)
 	_box_collision(Vector3(0, -0.225, (FRONT + REAR) * 0.5), Vector3(HALF_WIDTH * 2.0, 0.44, REAR - FRONT))
-	_box_collision(Vector3(0, -0.225, (BRIDGE_START + FRONT) * 0.5), Vector3(3.0, 0.44, FRONT - BRIDGE_START))
+	_box_collision(Vector3(0, -0.225, (BRIDGE_START + FRONT) * 0.5),
+		Vector3(2.0 * APRON_HALF_WIDTH + 1.0, 0.44, FRONT - BRIDGE_START))
 	_add_crags()
 
 func _add_crags():
