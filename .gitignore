@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/build/
+
+# Local reference material
+/micro1 Gamedev - Guidelines.docx
+/tmp/turn-message.txt
+/.env
+/.env.*
