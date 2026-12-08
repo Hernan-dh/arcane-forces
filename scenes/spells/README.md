@@ -1,6 +1,6 @@
 # Adding spells
 
-Create a resource using `spell_definition.gd`. Give it a unique ID, mana cost, wind-up, cooldown, and a list of effects. Add it to the `SpellCaster` loadout under `Combat`, then bind its action in the project Input Map. The HUD reads the loadout automatically.
+Create a resource using `spell_definition.gd`. Give it a unique ID, school, description, mana cost, wind-up, cooldown, and a list of effects. Add it to the `AbilityLoadout` library under `Combat`. The spellbook groups available spells by school. Add its ID to `default_slots` only if it should begin equipped.
 
 - **Targeted** locks the combatant under the pointer and rechecks range and cover on release.
 - **Directional** locks the aim heading. Enable `aim_at_cursor_point` to use the depth of the surface under the pointer, or the launch plane when aiming into open air. The projectile scene controls speed, lifetime, collision, and impact effects.
@@ -16,4 +16,6 @@ Custom effects can use `cast.attachment(id)` to get a marker for a glow, particl
 
 Spells pay mana when their payload fires. A blocked or interrupted wind-up is free. Normal spells start cooldown when they fire. A channel starts cooldown when it ends after firing at least once. Channel keys must be held, and the caster can interrupt a wind-up or channel when hit.
 
-Arcane Shot is the basic attack on left click. It fires immediately, uses no mana, and shares the spell system's cooldown and impact handling. Frost Bolt is bound to `1`.
+Open the spellbook with `B`. Select a spell and assign it to `1`, `Space`, `Q`, `F`, or `C` using the slot buttons. Moving an equipped spell swaps it with the destination spell. The × button clears a slot, and loadout changes are saved locally. Channeled spells use the hold key of their current slot.
+
+Arcane Shot is the fixed basic attack on left click. It fires immediately, uses no mana, and shares the spell system's cooldown and impact handling.

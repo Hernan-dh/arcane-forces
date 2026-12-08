@@ -15,19 +15,26 @@ var _last_state := -1
 @onready var state_label: Label = %State
 @onready var recharge: ProgressBar = %Recharge
 
-func configure(definition: Spell):
+func configure(definition: Spell, key: String):
 	spell = definition
-	title.text = spell.display_name
-	hotkey.text = spell.shortcut
-	icon.glyph = _glyph()
-	icon.ink = spell.accent
-	icon.queue_redraw()
-	if spell.mana_cost == 0:
+	_last_state = -1
+	title.text = spell.display_name if spell != null else "Empty slot"
+	title.modulate.a = 1.0
+	hotkey.text = key
+	icon.modulate.a = 1.0
+	icon.set_spell(spell)
+	recharge.value = 0.0
+	if spell == null:
+		cost_label.text = "B to assign"
+		state_label.text = ""
+	elif spell.mana_cost == 0:
 		cost_label.text = "No mana cost"
 	else:
 		cost_label.text = "%d mana/tick" % spell.mana_cost if spell.is_channeled() else "%d mana" % spell.mana_cost
 
 func display(caster: Caster, aim: Aim):
+	if spell == null:
+		return
 	var state := caster.state_for(spell, aim)
 	var label_color := Color("#a5e5bc")
 	var message := "Ready"
@@ -75,17 +82,6 @@ func display(caster: Caster, aim: Aim):
 		state_label.add_theme_color_override("font_color", label_color)
 	state_label.text = message
 	recharge.value = progress
-
-func _glyph() -> AbilityIcon.Glyph:
-	if spell.is_channeled():
-		return AbilityIcon.Glyph.CHANNEL
-	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
-		return AbilityIcon.Glyph.COMET
-	match spell.aim_mode:
-		Spell.AimMode.TARGETED: return AbilityIcon.Glyph.TARGET
-		Spell.AimMode.DIRECTIONAL: return AbilityIcon.Glyph.FROST
-		Spell.AimMode.AREA: return AbilityIcon.Glyph.PULSE
-	return AbilityIcon.Glyph.MEND
 
 func _rounded(seconds: float) -> float:
 	return ceilf(seconds * 10.0) / 10.0

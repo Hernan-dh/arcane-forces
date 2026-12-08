@@ -1,5 +1,5 @@
 extends Resource
-## A spell's bindings, targeting, pacing, and ordered payloads.
+## A spell's school, targeting, pacing, and ordered payloads.
 
 const Effect = preload("res://scenes/spells/spell_effect.gd")
 
@@ -8,8 +8,8 @@ enum TargetTeam { ENEMY, ALLY, ANY }
 
 @export var id: StringName
 @export var display_name: String
-@export var action: StringName
-@export var shortcut: String
+@export var school: StringName = &"Arcane"
+@export_multiline var description: String
 @export var accent := Color("#9cdcf6")
 @export var aim_mode := AimMode.SELF
 @export var aim_at_cursor_point := false

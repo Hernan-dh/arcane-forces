@@ -4,9 +4,11 @@ extends Node3D
 const Enemy = preload("res://scenes/enemies/enemy.gd")
 const Combatant = preload("res://scenes/combat/combatant.gd")
 const SpellCaster = preload("res://scenes/spells/spell_caster.gd")
+const AbilityLoadout = preload("res://scenes/spells/ability_loadout.gd")
 const TerrainNavigation = preload("res://physics/terrain_navigation.gd")
 
 @onready var spells: SpellCaster = $SpellCaster
+@onready var abilities: AbilityLoadout = $AbilityLoadout
 @onready var projectiles: Node3D = $Projectiles
 
 func advance(target: Combatant, delta: float, navigation: TerrainNavigation = null):

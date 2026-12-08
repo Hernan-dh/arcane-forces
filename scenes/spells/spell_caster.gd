@@ -16,8 +16,6 @@ signal cast_finished
 
 enum State { READY, CASTING, CHANNELING, COOLDOWN, BUSY, LOW_MANA, HEALTH_FULL, NO_TARGET, OUT_OF_RANGE, BLOCKED, UNAVAILABLE }
 
-@export var loadout: Array[Spell] = []
-
 var active: Spell
 var _caster: Combatant
 var _mana: ManaPool

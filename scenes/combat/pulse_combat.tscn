@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/combat/pulse_combat.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/spells/spell_caster.gd" id="Caster"]
 [ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/ability_loadout.gd" id="Loadout"]
 [ext_resource type="Resource" path="res://scenes/spells/arcane_shot.tres" id="ArcaneShot"]
 [ext_resource type="Resource" path="res://scenes/spells/frost_bolt.tres" id="FrostBolt"]
 [ext_resource type="Resource" path="res://scenes/spells/pulse.tres" id="Pulse"]
@@ -15,6 +16,11 @@ script = ExtResource("1")
 
 [node name="SpellCaster" type="Node3D" parent="."]
 script = ExtResource("Caster")
-loadout = Array[ExtResource("Definition")]([ExtResource("ArcaneShot"), ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm")])
+
+[node name="AbilityLoadout" type="Node" parent="."]
+script = ExtResource("Loadout")
+basic_attack = ExtResource("ArcaneShot")
+library = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm")])
+default_slots = PackedStringArray("frost_bolt", "pulse", "mend", "rune_lance", "aether_storm")
 
 [node name="Projectiles" type="Node3D" parent="."]

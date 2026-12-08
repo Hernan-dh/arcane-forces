@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/game_hud.gd" id="HUD"]
 [ext_resource type="Theme" path="res://scenes/ui/combat_hud_theme.tres" id="Theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/spellbook.tscn" id="Spellbook"]
 
 [node name="GameHUD" type="CanvasLayer"]
 script = ExtResource("HUD")
@@ -57,6 +58,15 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"Effect"
+
+[node name="BookButton" type="Button" parent="Root/LocationPanel/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"BookButton"
+text = "Spellbook  [B]"
 
 [node name="CombatDock" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true
@@ -159,3 +169,5 @@ mouse_filter = 2
 columns = 5
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 6
+
+[node name="Spellbook" parent="." instance=ExtResource("Spellbook")]

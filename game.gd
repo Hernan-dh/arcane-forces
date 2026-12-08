@@ -6,6 +6,8 @@ const IsometricCamera = preload("res://scenes/camera/isometric_camera.gd")
 const PulseCombat = preload("res://scenes/combat/pulse_combat.gd")
 const GameHUD = preload("res://scenes/ui/game_hud.gd")
 const Spell = preload("res://scenes/spells/spell_definition.gd")
+const AbilityLoadout = preload("res://scenes/spells/ability_loadout.gd")
+const SpellCaster = preload("res://scenes/spells/spell_caster.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
 const TrainingCourt = preload("res://scenes/training/training_court.gd")
 const LedgeGuard = preload("res://physics/ledge_guard.gd")
@@ -13,6 +15,7 @@ const TerrainNavigation = preload("res://physics/terrain_navigation.gd")
 
 class CastInput:
 	var spell: Spell
+	var action: StringName
 	var cursor: Vector2
 
 var return_requested := false
@@ -20,6 +23,7 @@ var _training_reset_requested := false
 var _recovery_requested := false
 var _last_floor_was_training := false
 var _cast_inputs: Array[CastInput] = []
+var _channel_action: StringName
 var _live_aim := Aim.new()
 
 @onready var ruins: FloatingSanctum = $FloatingSanctum
@@ -41,8 +45,10 @@ func _ready():
 	combat.spells.cast_started.connect(hero.visuals.begin_cast)
 	combat.spells.payload_released.connect(hero.visuals.release_cast)
 	combat.spells.cast_finished.connect(hero.visuals.finish_cast)
+	combat.spells.cast_finished.connect(_clear_channel_input)
 	hud.bind_resources(hero)
-	hud.bind_loadout(combat.spells.loadout)
+	hud.bind_loadout(combat.abilities)
+	hud.spellbook.opened.connect(_on_spellbook_opened)
 	_live_aim.direction = hero.global_basis.z
 	update_hud()
 
@@ -78,7 +84,7 @@ func _physics_process(delta: float):
 		spells.set_payload_parents(training.encounter.payloads, training.encounter.payloads)
 	else:
 		spells.set_payload_parents(combat.projectiles)
-	if spells.active != null and spells.active.is_channeled() and not Input.is_action_pressed(spells.active.action):
+	if not _channel_action.is_empty() and not Input.is_action_pressed(_channel_action):
 		spells.cancel()
 	# Advance the rig before spells can release. The release pose then supplies the launch marker.
 	hero.animate(delta, spells.active_progress())
@@ -86,13 +92,15 @@ func _physics_process(delta: float):
 	_live_aim = Aim.new()
 	_live_aim.sample(camera, hero.aim_cursor, hero.vitals)
 	for input in _cast_inputs:
-		if input.spell.is_channeled() and not Input.is_action_pressed(input.spell.action):
+		if input.spell.is_channeled() and not Input.is_action_pressed(input.action):
 			continue
 		var aim := _live_aim
 		if input.cursor != hero.aim_cursor:
 			aim = Aim.new()
 			aim.sample(camera, input.cursor, hero.vitals)
-		spells.try_cast(input.spell, aim)
+		var result := spells.try_cast(input.spell, aim)
+		if result == SpellCaster.State.READY and input.spell.is_channeled() and spells.active == input.spell:
+			_channel_action = input.action
 	_cast_inputs.clear()
 	combat.advance(hero.vitals, delta, navigation)
 	if in_training:
@@ -120,13 +128,32 @@ func _unhandled_input(event: InputEvent):
 				return
 	if event is InputEventMouseButton:
 		hero.aim_cursor = event.position
-	for spell in combat.spells.loadout:
-		if not spell.action.is_empty() and event.is_action_pressed(spell.action):
-			var input := CastInput.new()
-			input.spell = spell
-			input.cursor = hero.aim_cursor
-			_cast_inputs.append(input)
+	if event.is_action_pressed(AbilityLoadout.BASIC_ACTION):
+		_queue_cast(combat.abilities.basic_attack, AbilityLoadout.BASIC_ACTION)
+		return
+	for index in AbilityLoadout.ACTIONS.size():
+		var action: StringName = AbilityLoadout.ACTIONS[index]
+		if event.is_action_pressed(action):
+			_queue_cast(combat.abilities.spell_at(index), action)
 			return
+
+func _queue_cast(spell: Spell, action: StringName):
+	if spell == null:
+		return
+	var input := CastInput.new()
+	input.spell = spell
+	input.action = action
+	input.cursor = hero.aim_cursor
+	_cast_inputs.append(input)
+
+func _clear_channel_input():
+	_channel_action = &""
+
+func _on_spellbook_opened():
+	_cast_inputs.clear()
+	var spell := combat.spells.active
+	if spell != null and spell.is_channeled():
+		combat.spells.cancel()
 
 func return_to_sanctum():
 	_last_floor_was_training = false

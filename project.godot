@@ -42,25 +42,29 @@ basic_attack={
 "deadzone": 0.2,
 "events": [Object(InputEventMouseButton,"button_index":1)]
 }
-spell_frost_bolt={
+ability_slot_1={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":49)]
 }
-spell_pulse={
+ability_slot_2={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":32)]
 }
-spell_mend={
+ability_slot_3={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":81)]
 }
-spell_rune_lance={
+ability_slot_4={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":70)]
 }
-spell_aether_storm={
+ability_slot_5={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":67)]
+}
+spellbook={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":66)]
 }
 
 [layer_names]

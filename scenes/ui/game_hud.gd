@@ -5,7 +5,8 @@ const Slot = preload("res://scenes/ui/ability_slot.gd")
 const SlotScene = preload("res://scenes/ui/ability_slot.tscn")
 const ManaPool = preload("res://scenes/player/mana_pool.gd")
 const Caster = preload("res://scenes/spells/spell_caster.gd")
-const Spell = preload("res://scenes/spells/spell_definition.gd")
+const Loadout = preload("res://scenes/spells/ability_loadout.gd")
+const Spellbook = preload("res://scenes/ui/spellbook.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
 
 @onready var root: Control = $Root
@@ -21,6 +22,8 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 @onready var health_track: ProgressBar = %HealthTrack
 @onready var mana_track: ProgressBar = %ManaTrack
 @onready var abilities: GridContainer = %Abilities
+@onready var spellbook: Spellbook = $Spellbook
+@onready var book_button: Button = %BookButton
 
 var slots: Array[Slot] = []
 
@@ -29,6 +32,7 @@ func _ready():
 	get_window().size_changed.connect(_fit_hud)
 	dock.resized.connect(_fit_hud)
 	location_panel.resized.connect(_fit_hud)
+	book_button.pressed.connect(spellbook.toggle)
 	_fit_hud()
 
 func bind_resources(player: Mage):
@@ -37,13 +41,20 @@ func bind_resources(player: Mage):
 	_set_health(player.vitals.health, player.vitals.max_health)
 	_set_mana(player.mana.current, player.mana.max_mana, player.mana)
 
-func bind_loadout(loadout: Array[Spell]):
-	for definition in loadout:
+func bind_loadout(loadout: Loadout):
+	for index in Loadout.ACTIONS.size() + 1:
 		var slot := SlotScene.instantiate() as Slot
 		abilities.add_child(slot)
-		slot.configure(definition)
 		slots.append(slot)
+	_refresh_slots(loadout)
+	loadout.changed.connect(_refresh_slots.bind(loadout))
+	spellbook.bind_loadout(loadout)
 	_fit_hud()
+
+func _refresh_slots(loadout: Loadout):
+	slots[0].configure(loadout.basic_attack, Loadout.BASIC_KEY)
+	for index in Loadout.ACTIONS.size():
+		slots[index + 1].configure(loadout.spell_at(index), loadout.key_for(index))
 
 func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim,
 	training_summary := ""):

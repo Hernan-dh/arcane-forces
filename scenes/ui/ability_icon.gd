@@ -1,9 +1,29 @@
 extends Control
 
-enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET }
+const Spell = preload("res://scenes/spells/spell_definition.gd")
+
+enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET, EMPTY }
 
 @export var glyph := Glyph.FROST
 @export var ink := Color("#8ddff5")
+
+func set_spell(spell: Spell):
+	glyph = _glyph_for(spell)
+	ink = spell.accent if spell != null else Color("#8994aa")
+	queue_redraw()
+
+func _glyph_for(spell: Spell) -> Glyph:
+	if spell == null:
+		return Glyph.EMPTY
+	if spell.is_channeled():
+		return Glyph.CHANNEL
+	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
+		return Glyph.COMET
+	match spell.aim_mode:
+		Spell.AimMode.TARGETED: return Glyph.TARGET
+		Spell.AimMode.DIRECTIONAL: return Glyph.FROST
+		Spell.AimMode.AREA: return Glyph.PULSE
+	return Glyph.MEND
 
 func _draw():
 	var center := size * 0.5
@@ -46,3 +66,6 @@ func _draw():
 			draw_line(center + Vector2(-10, 10), head, ink.darkened(0.14), 2.8, true)
 			draw_line(center + Vector2(-6, 11), center + Vector2(2, 3), ink, 1.1, true)
 			draw_circle(head, 4.0, ink.lightened(0.35))
+		Glyph.EMPTY:
+			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), ink, 1.25, true)
+			draw_line(center + Vector2(0, -6), center + Vector2(0, 6), ink, 1.25, true)

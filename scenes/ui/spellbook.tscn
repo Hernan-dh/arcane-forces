@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/spellbook.gd" id="Book"]
+[ext_resource type="Theme" path="res://scenes/ui/combat_hud_theme.tres" id="Theme"]
+
+[node name="Spellbook" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("Theme")
+script = ExtResource("Book")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.0235, 0.0353, 0.063, 0.71)
+
+[node name="Book" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"BookFrame"
+
+[node name="Pages" type="VBoxContainer" parent="Book"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Book/Pages"]
+layout_mode = 2
+
+[node name="Heading" type="VBoxContainer" parent="Book/Pages/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Book/Pages/Header/Heading"]
+layout_mode = 2
+theme_type_variation = &"BookTitle"
+text = "Spellbook"
+
+[node name="Guide" type="Label" parent="Book/Pages/Header/Heading"]
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "Choose a spell, then select an ability slot."
+autowrap_mode = 2
+
+[node name="CloseBook" type="Button" parent="Book/Pages/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 33)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"BookButton"
+text = "Close  [B]"
+
+[node name="Rule" type="HSeparator" parent="Book/Pages"]
+layout_mode = 2
+theme_type_variation = &"BookRule"
+
+[node name="Scroll" type="ScrollContainer" parent="Book/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Columns" type="GridContainer" parent="Book/Pages/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 14
+
+[node name="Catalogue" type="VBoxContainer" parent="Book/Pages/Scroll/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Assignments" type="PanelContainer" parent="Book/Pages/Scroll/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"BookInset"
+
+[node name="List" type="VBoxContainer" parent="Book/Pages/Scroll/Columns/Assignments"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Title" type="Label" parent="Book/Pages/Scroll/Columns/Assignments/List"]
+layout_mode = 2
+theme_type_variation = &"BookSection"
+text = "ACTIVE ABILITIES"
+
+[node name="ActiveSlots" type="VBoxContainer" parent="Book/Pages/Scroll/Columns/Assignments/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Rule" type="HSeparator" parent="Book/Pages/Scroll/Columns/Assignments/List"]
+layout_mode = 2
+theme_type_variation = &"BookRule"
+
+[node name="FixedAttack" type="PanelContainer" parent="Book/Pages/Scroll/Columns/Assignments/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SpellCard"
+
+[node name="Feedback" type="Label" parent="Book/Pages"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 19)
+layout_mode = 2
+theme_type_variation = &"BookAssignment"
+text_overrun_behavior = 3

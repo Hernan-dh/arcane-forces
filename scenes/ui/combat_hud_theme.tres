@@ -95,6 +95,91 @@ corner_radius_top_right = 1
 corner_radius_bottom_left = 1
 corner_radius_bottom_right = 1
 
+[sub_resource type="SystemFont" id="Font_Book"]
+font_names = PackedStringArray("Georgia", "Cambria", "Liberation Serif")
+
+[sub_resource type="StyleBoxFlat" id="Style_BookFrame"]
+content_margin_left = 25.0
+content_margin_top = 18.0
+content_margin_right = 25.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0667, 0.092, 0.141, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.62, 0.46, 0.29, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_left = 13
+corner_radius_bottom_right = 13
+shadow_color = Color(0.013, 0.02, 0.038, 0.84)
+shadow_size = 13
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Style_BookInset"]
+content_margin_left = 11.0
+content_margin_top = 12.0
+content_margin_right = 11.0
+content_margin_bottom = 11.0
+bg_color = Color(0.044, 0.066, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.26, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="Style_BookHover"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.22, 0.31, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.49, 0.44, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_BookSelected"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.215, 0.192, 0.262, 1)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.81, 0.61, 0.35, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_BookFocus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79, 0.67, 0.49, 0.82)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxLine" id="Style_BookRule"]
+color = Color(0.45, 0.35, 0.24, 0.75)
+
 [resource]
 VBoxContainer/constants/separation = 5
 HBoxContainer/constants/separation = 8
@@ -149,3 +234,34 @@ Binding/font_sizes/font_size = 10
 ManaCost/base_type = &"Label"
 ManaCost/colors/font_color = Color(0.650980, 0.862745, 0.949020, 1.000000)
 ManaCost/font_sizes/font_size = 12
+BookFrame/base_type = &"PanelContainer"
+BookFrame/styles/panel = SubResource("Style_BookFrame")
+BookInset/base_type = &"PanelContainer"
+BookInset/styles/panel = SubResource("Style_BookInset")
+BookTitle/base_type = &"Label"
+BookTitle/fonts/font = SubResource("Font_Book")
+BookTitle/font_sizes/font_size = 42
+BookTitle/colors/font_color = Color(1, 0.847, 0.65, 1)
+BookSection/base_type = &"Label"
+BookSection/font_sizes/font_size = 13
+BookSection/colors/font_color = Color(0.93, 0.76, 0.53, 1)
+BookAssignment/base_type = &"Label"
+BookAssignment/font_sizes/font_size = 12
+BookAssignment/colors/font_color = Color(0.92, 0.80, 0.62, 1)
+BookRule/base_type = &"HSeparator"
+BookRule/styles/separator = SubResource("Style_BookRule")
+BookButton/base_type = &"Button"
+BookButton/styles/normal = SubResource("Style_Key")
+BookButton/styles/hover = SubResource("Style_BookHover")
+BookButton/styles/pressed = SubResource("Style_BookSelected")
+BookButton/styles/focus = SubResource("Style_BookFocus")
+BookButton/styles/disabled = SubResource("Style_Key")
+BookButton/colors/font_color = Color(0.95, 0.82, 0.64, 1)
+BookButton/colors/font_disabled_color = Color(0.42, 0.44, 0.49, 1)
+BookButton/font_sizes/font_size = 13
+BookCard/base_type = &"Button"
+BookCard/styles/normal = SubResource("Style_Card")
+BookCard/styles/hover = SubResource("Style_BookHover")
+BookCard/styles/pressed = SubResource("Style_BookSelected")
+BookCard/styles/hover_pressed = SubResource("Style_BookSelected")
+BookCard/styles/focus = SubResource("Style_BookFocus")
