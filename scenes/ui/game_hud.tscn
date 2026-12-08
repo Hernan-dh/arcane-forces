@@ -79,7 +79,12 @@ layout_mode = 2
 theme_type_variation = &"Effect"
 autowrap_mode = 2
 
-[node name="BookButton" type="Button" parent="Root/LocationPanel/Readout"]
+[node name="Actions" type="HBoxContainer" parent="Root/LocationPanel/Readout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BookButton" type="Button" parent="Root/LocationPanel/Readout/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
@@ -87,6 +92,14 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BookButton"
 text = "Spellbook  [B]"
+
+[node name="TrainingButton" type="Button" parent="Root/LocationPanel/Readout/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"BookButton"
+text = "Spell Training"
 
 [node name="CombatDock" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true

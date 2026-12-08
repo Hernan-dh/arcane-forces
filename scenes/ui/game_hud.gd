@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal training_travel_requested
+
 const Mage = preload("res://scenes/player/player.gd")
 const Slot = preload("res://scenes/ui/ability_slot.gd")
 const SlotScene = preload("res://scenes/ui/ability_slot.tscn")
@@ -27,6 +29,7 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 @onready var abilities: GridContainer = %Abilities
 @onready var spellbook: Spellbook = $Spellbook
 @onready var book_button: Button = %BookButton
+@onready var training_button: Button = %TrainingButton
 
 var slots: Array[Slot] = []
 
@@ -36,6 +39,7 @@ func _ready():
 	dock.resized.connect(_fit_hud)
 	location_panel.resized.connect(_fit_hud)
 	book_button.pressed.connect(spellbook.toggle)
+	training_button.pressed.connect(training_travel_requested.emit)
 	_fit_hud()
 
 func bind_resources(player: Mage):
@@ -60,14 +64,18 @@ func _refresh_slots(loadout: Loadout):
 		slots[index + 1].configure(loadout.spell_at(index), loadout.key_for(index))
 
 func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim,
-	training_summary := ""):
+	training_summary := "", return_to_entry := false):
 	status.text = area
 	if training_summary.is_empty():
 		obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
 		controls.text = "WASD / arrows: Move  ·  E: Interact  ·  R: Return"
+		training_button.text = "Spell Training"
+		training_button.tooltip_text = "Travel to the spell training court"
 	else:
 		obelisks.text = training_summary
-		controls.text = "T: Reset drill  ·  R: Return to sanctum"
+		controls.text = "T: Reset drill  ·  R: Return to exploration" if return_to_entry else "T: Reset drill  ·  R: Return to sanctum"
+		training_button.text = "Return to Exploration" if return_to_entry else "Return to Sanctum"
+		training_button.tooltip_text = "Return to where you entered training" if return_to_entry else "Travel to the central sanctum"
 	var active_effects := player.vitals.effects.labels()
 	if player.terrain_speed_multiplier() < 1.0:
 		active_effects.append("Wading")

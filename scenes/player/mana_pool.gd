@@ -29,9 +29,12 @@ func spend(amount: int) -> bool:
 	return true
 
 func refill():
-	current = float(max_mana)
-	regeneration_wait = 0.0
-	set_physics_process(false)
+	restore(float(max_mana), 0.0)
+
+func restore(amount: float, wait: float):
+	current = clampf(amount, 0.0, float(max_mana))
+	regeneration_wait = maxf(wait, 0.0) if current < max_mana else 0.0
+	set_physics_process(current < max_mana and regeneration_rate > 0.0)
 	mana_changed.emit(current, max_mana)
 
 func readable_amount() -> int:

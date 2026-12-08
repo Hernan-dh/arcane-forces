@@ -12,20 +12,33 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 const TrainingCourt = preload("res://scenes/training/training_court.gd")
 const LedgeGuard = preload("res://physics/ledge_guard.gd")
 const TerrainNavigation = preload("res://physics/terrain_navigation.gd")
+const Effects = preload("res://scenes/combat/status_effects.gd")
+const Layers = preload("res://physics/layers.gd")
 
 class CastInput:
 	var spell: Spell
 	var action: StringName
 	var cursor: Vector2
 
+class TrainingVisit:
+	var entry: Vector3
+	var health: int
+	var mana: float
+	var mana_wait: float
+	var effects: Dictionary[StringName, Effects.ActiveEffect]
+	var cooldowns: Dictionary[StringName, float]
+	var projectile_mode: Node.ProcessMode
+
 var return_requested := false
 var _training_reset_requested := false
+var _training_travel_requested := false
 var _recovery_requested := false
 var _interact_requested := false
 var _last_floor_was_training := false
 var _cast_inputs: Array[CastInput] = []
 var _channel_action: StringName
 var _live_aim := Aim.new()
+var _training_visit: TrainingVisit
 
 @onready var ruins: FloatingSanctum = $FloatingSanctum
 @onready var hero: Mage = $Spawn/Mage
@@ -51,6 +64,7 @@ func _ready():
 	hud.bind_resources(hero)
 	hud.bind_loadout(combat.abilities)
 	hud.spellbook.opened.connect(_on_spellbook_opened)
+	hud.training_travel_requested.connect(func(): _training_travel_requested = true)
 	_live_aim.direction = hero.global_basis.z
 	update_hud()
 
@@ -67,12 +81,18 @@ func _build_terrain_routes():
 
 func _physics_process(delta: float):
 	navigation.advance(delta)
-	if return_requested:
-		return_to_sanctum()
+	var leaving := return_requested or (_training_travel_requested and training.contains(hero.global_position))
+	if leaving:
+		if _training_visit != null:
+			_leave_training(true)
+		else:
+			return_to_sanctum()
 	elif _training_reset_requested:
 		_reset_training()
 	elif _recovery_requested or hero.global_position.y < spawn.global_position.y - 7.0:
 		_recover_player()
+	elif _training_travel_requested:
+		_enter_training()
 	else:
 		hero.move(delta, camera.global_basis)
 	hero.aim_at_cursor(camera)
@@ -85,6 +105,9 @@ func _physics_process(delta: float):
 
 	var spells := combat.spells
 	var in_training := training.contains(hero.global_position)
+	if not in_training and _training_visit != null:
+		# Taking either bridge out of the drill resumes exploration at the crossing.
+		_leave_training(false)
 	if hero.is_on_floor():
 		# The capsule can still touch the court briefly after its center crosses the edge.
 		_last_floor_was_training = training.contains(hero.global_position, 0.5)
@@ -110,8 +133,9 @@ func _physics_process(delta: float):
 		if result == SpellCaster.State.READY and input.spell.is_channeled() and spells.active == input.spell:
 			_channel_action = input.action
 	_cast_inputs.clear()
-	combat.advance(hero.vitals, delta, navigation)
-	ruins.exploration.advance(delta, combat.projectiles, navigation)
+	if _training_visit == null:
+		combat.advance(hero.vitals, delta, navigation)
+		ruins.exploration.advance(delta, combat.projectiles, navigation)
 	if in_training:
 		training.encounter.advance(hero.vitals, delta, navigation)
 
@@ -158,16 +182,77 @@ func _clear_channel_input():
 func _on_spellbook_opened():
 	_cast_inputs.clear()
 	_interact_requested = false
+	_training_travel_requested = false
 	var spell := combat.spells.active
 	if spell != null and spell.is_channeled():
 		combat.spells.cancel()
 
 func return_to_sanctum():
+	if _training_visit != null:
+		_leave_training(false)
 	_last_floor_was_training = false
 	combat.spells.cancel()
 	combat.clear_pursuit()
 	ruins.exploration.abandon_trials()
 	_restore_player(spawn.global_position)
+
+func _enter_training():
+	combat.spells.cancel()
+	var visit := TrainingVisit.new()
+	visit.entry = hero.global_position
+	visit.health = hero.vitals.health
+	visit.mana = hero.mana.current
+	visit.mana_wait = hero.mana.regeneration_wait
+	visit.effects = hero.vitals.effects.snapshot()
+	visit.cooldowns = combat.spells.cooldown_snapshot()
+	visit.projectile_mode = combat.projectiles.process_mode
+	_training_visit = visit
+	combat.projectiles.process_mode = Node.PROCESS_MODE_DISABLED
+	_reset_training()
+
+func _leave_training(teleport: bool):
+	var visit := _training_visit
+	_training_visit = null
+	_last_floor_was_training = false
+	combat.spells.restore_cooldowns(visit.cooldowns)
+	combat.projectiles.process_mode = visit.projectile_mode
+	var payloads := training.encounter.payloads
+	for payload in payloads.get_children():
+		payloads.remove_child(payload)
+		payload.queue_free()
+	hero.vitals.restore_health(visit.health)
+	hero.vitals.effects.restore(visit.effects)
+	hero.mana.restore(visit.mana, visit.mana_wait)
+	if teleport:
+		_teleport_player(_return_landing(visit.entry))
+	else:
+		_clear_player_requests()
+
+func _return_landing(entry: Vector3) -> Vector3:
+	var candidates := PackedVector3Array([entry])
+	for radius: float in [0.6, 1.2, 1.8]:
+		for index in range(8):
+			var angle := TAU * index / 8.0
+			candidates.append(entry + Vector3(cos(angle), 0, sin(angle)) * radius)
+	var space := get_world_3d().direct_space_state
+	var collider := hero.get_node("BodyCollision") as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = collider.shape
+	query.collision_mask = hero.collision_mask
+	query.exclude = [hero.get_rid()]
+	for candidate in candidates:
+		if training.contains(candidate):
+			continue
+		var floor_ray := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 0.45,
+			candidate + Vector3.DOWN * 0.55, Layers.WORLD)
+		var hit := space.intersect_ray(floor_ray)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.65:
+			continue
+		var landing: Vector3 = hit.position + Vector3.UP * 0.02
+		query.transform = Transform3D(hero.global_basis, landing + Vector3.UP * 0.035) * collider.transform
+		if space.intersect_shape(query, 1).is_empty():
+			return landing
+	return spawn.global_position
 
 func _reset_training():
 	combat.spells.reset_round()
@@ -176,7 +261,7 @@ func _reset_training():
 	_restore_player(training.checkpoint.global_position)
 
 func _recover_player():
-	if _last_floor_was_training or training.contains(hero.global_position):
+	if _training_visit != null or _last_floor_was_training or training.contains(hero.global_position):
 		_reset_training()
 	else:
 		return_to_sanctum()
@@ -186,20 +271,28 @@ func _request_recovery():
 	_recovery_requested = true
 
 func _restore_player(point: Vector3):
+	_teleport_player(point)
+	hero.mana.refill()
+	hero.vitals.reset()
+
+func _teleport_player(point: Vector3):
+	_clear_player_requests()
+	hero.teleport_to(point)
+	camera.snap_to_target()
+
+func _clear_player_requests():
 	return_requested = false
 	_training_reset_requested = false
+	_training_travel_requested = false
 	_recovery_requested = false
 	_interact_requested = false
 	_cast_inputs.clear()
-	hero.teleport_to(point)
-	camera.snap_to_target()
-	hero.mana.refill()
-	hero.vitals.reset()
 
 func update_hud():
 	var in_training := training.contains(hero.global_position)
 	var area := "Spell training court" if in_training else ruins.area_name(hero.global_position)
 	var summary := training.encounter.summary() if in_training else ""
-	hud.display(area, ruins.attuned_count, ruins.obelisk_count(), hero, combat.spells, _live_aim, summary)
+	hud.display(area, ruins.attuned_count, ruins.obelisk_count(), hero, combat.spells, _live_aim, summary,
+		_training_visit != null)
 	var explore := ruins.exploration
 	hud.display_exploration(explore.prompt, explore.notice, explore.collected, explore.treasure_total(), in_training)

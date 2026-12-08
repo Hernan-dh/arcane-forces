@@ -54,6 +54,13 @@ func reset_round():
 	cancel()
 	_cooldowns.clear()
 
+func cooldown_snapshot() -> Dictionary[StringName, float]:
+	return _cooldowns.duplicate()
+
+func restore_cooldowns(saved: Dictionary[StringName, float]):
+	cancel()
+	_cooldowns = saved.duplicate()
+
 func state_for(spell: Spell, aim: Aim) -> State:
 	if active != null and active == spell:
 		return State.CHANNELING if _channel_live else State.CASTING

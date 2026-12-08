@@ -36,6 +36,20 @@ func labels() -> PackedStringArray:
 			result.append("%s %.1fs" % [active.definition.display_name, active.time_left])
 	return result
 
+func snapshot() -> Dictionary[StringName, ActiveEffect]:
+	var result: Dictionary[StringName, ActiveEffect] = {}
+	for key in _active:
+		var copy := ActiveEffect.new()
+		copy.definition = _active[key].definition
+		copy.time_left = _active[key].time_left
+		result[key] = copy
+	return result
+
+func restore(saved: Dictionary[StringName, ActiveEffect]):
+	_active = saved
+	set_physics_process(not _active.is_empty())
+	_update_modifiers()
+
 func clear():
 	if _active.is_empty():
 		return

@@ -50,5 +50,8 @@ func heal(amount: int) -> int:
 
 func reset():
 	effects.clear()
-	health = maxi(1, max_health)
+	restore_health(max_health)
+
+func restore_health(amount: int):
+	health = clampi(amount, 1, maxi(1, max_health))
 	health_changed.emit(health, max_health)
