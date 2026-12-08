@@ -6,8 +6,8 @@
 - Attach `area_damage.gd` to a Node3D and call `strike()` in a physics step. Its target and cover masks determine which bodies are hit and which surfaces block the effect.
 - Create a resource using `status_effect.gd` to define a duration, movement multiplier, or damage protection. Applying the same key refreshes its timer. Different movement modifiers multiply, and hosts can read the combined multiplier from their combatant's effects component.
 
-The sanctum uses these components for Frost Bolt, Pulse, Mend, and the ward that briefly protects the mage after a hit.
+The sanctum uses these components for spell damage, healing, crowd control, and the ward that briefly protects the mage after a hit.
 
-The mage's `ManaPool` controls capacity, regeneration rate, and the delay after spending mana. Spell costs are set on `Combat`. The HUD uses the same availability check as casting, so it reflects both cooldowns and resource limits.
+The mage's `ManaPool` controls capacity, regeneration rate, and the delay after spending mana. Spell costs, cast times, cooldowns, and payloads are defined in [spell resources](../spells/README.md). The HUD uses the same availability check as casting.
 
 Enemy scenes live in `scenes/enemies/`. Instance one directly under `Combat` in the main scene to join the encounter. Each enemy uses the shared movement and combatant components, with its own attack script and inspector settings.

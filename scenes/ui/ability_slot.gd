@@ -1,13 +1,11 @@
 extends PanelContainer
 
-const Combat = preload("res://scenes/combat/pulse_combat.gd")
+const Caster = preload("res://scenes/spells/spell_caster.gd")
+const Spell = preload("res://scenes/spells/spell_definition.gd")
+const Aim = preload("res://scenes/spells/spell_aim.gd")
 const AbilityIcon = preload("res://scenes/ui/ability_icon.gd")
 
-@export var spell_name := "Frost Bolt"
-@export var shortcut := "LMB"
-@export var glyph := AbilityIcon.Glyph.FROST
-@export var accent := Color("#8ddff5")
-
+var spell: Spell
 var _last_state := -1
 
 @onready var icon: AbilityIcon = %Icon
@@ -17,34 +15,70 @@ var _last_state := -1
 @onready var state_label: Label = %State
 @onready var recharge: ProgressBar = %Recharge
 
-func _ready():
-	title.text = spell_name
-	hotkey.text = shortcut
-	icon.glyph = glyph
-	icon.ink = accent
+func configure(definition: Spell):
+	spell = definition
+	title.text = spell.display_name
+	hotkey.text = spell.shortcut
+	icon.glyph = _glyph()
+	icon.ink = spell.accent
 	icon.queue_redraw()
+	cost_label.text = "%d mana/tick" % spell.mana_cost if spell.is_channeled() else "%d mana" % spell.mana_cost
 
-func display(cost: int, state: Combat.CastState, remaining: float, duration: float):
-	cost_label.text = "%d mana" % cost
+func display(caster: Caster, aim: Aim):
+	var state := caster.state_for(spell, aim)
 	var label_color := Color("#a5e5bc")
 	var message := "Ready"
+	var progress := 0.0
 	match state:
-		Combat.CastState.COOLDOWN:
+		Caster.State.CASTING, Caster.State.CHANNELING:
+			label_color = spell.accent
+			message = ("%s %.1fs" % [
+				"Cast" if state == Caster.State.CASTING else "Channel", _rounded(caster.active_remaining())
+			])
+			progress = caster.active_progress()
+		Caster.State.COOLDOWN:
 			label_color = Color("#ffd294")
-			message = "%.1fs" % (ceilf(remaining * 10.0) / 10.0)
-		Combat.CastState.LOW_MANA:
+			var remaining := caster.cooldown_left(spell)
+			message = "CD %.1fs" % _rounded(remaining)
+			progress = remaining / maxf(spell.cooldown, 0.01)
+		Caster.State.LOW_MANA:
 			label_color = Color("#f7b19a")
 			message = "Low mana"
-		Combat.CastState.HEALTH_FULL:
+		Caster.State.HEALTH_FULL:
 			label_color = Color("#bbc1d0")
 			message = "Health full"
-		Combat.CastState.UNAVAILABLE:
+		Caster.State.NO_TARGET:
+			label_color = Color("#bbc1d0")
+			message = "Aim at ground" if spell.area_at_cursor else "Aim at target"
+		Caster.State.OUT_OF_RANGE:
+			label_color = Color("#f7b19a")
+			message = "Out of range"
+		Caster.State.BLOCKED:
+			label_color = Color("#f7b19a")
+			message = "Blocked"
+		Caster.State.BUSY:
+			label_color = Color("#bbc1d0")
+			message = "Busy"
+		Caster.State.UNAVAILABLE:
 			label_color = Color("#bbc1d0")
 			message = "Unavailable"
 	if state != _last_state:
 		_last_state = state
-		icon.modulate.a = 1.0 if state == Combat.CastState.READY else 0.62
-		title.modulate.a = 1.0 if state == Combat.CastState.READY else 0.78
+		var lit := state in [Caster.State.READY, Caster.State.CASTING, Caster.State.CHANNELING]
+		icon.modulate.a = 1.0 if lit else 0.62
+		title.modulate.a = 1.0 if lit else 0.78
 		state_label.add_theme_color_override("font_color", label_color)
 	state_label.text = message
-	recharge.value = clampf(remaining / duration, 0.0, 1.0) if duration > 0.0 else 0.0
+	recharge.value = progress
+
+func _glyph() -> AbilityIcon.Glyph:
+	if spell.is_channeled():
+		return AbilityIcon.Glyph.CHANNEL
+	match spell.aim_mode:
+		Spell.AimMode.TARGETED: return AbilityIcon.Glyph.TARGET
+		Spell.AimMode.DIRECTIONAL: return AbilityIcon.Glyph.FROST
+		Spell.AimMode.AREA: return AbilityIcon.Glyph.PULSE
+	return AbilityIcon.Glyph.MEND
+
+func _rounded(seconds: float) -> float:
+	return ceilf(seconds * 10.0) / 10.0

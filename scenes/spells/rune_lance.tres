@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/direct_effect.gd" id="Payload"]
+
+[sub_resource type="Resource" id="Resource_payload"]
+script = ExtResource("Payload")
+damage = 2
+
+[resource]
+script = ExtResource("Definition")
+id = &"rune_lance"
+display_name = "Rune Lance"
+action = &"spell_rune_lance"
+shortcut = "F"
+accent = Color(0.99, 0.70, 0.40, 1)
+aim_mode = 0
+mana_cost = 21
+cooldown = 1.6
+cast_time = 0.42
+reach = 8.5
+effects = Array[ExtResource("Effect")]([SubResource("Resource_payload")])

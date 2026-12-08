@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/ui/game_hud.gd" id="HUD"]
 [ext_resource type="Theme" path="res://scenes/ui/combat_hud_theme.tres" id="Theme"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ability_slot.tscn" id="Slot"]
 
 [node name="GameHUD" type="CanvasLayer"]
 script = ExtResource("HUD")
@@ -66,9 +65,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -285.0
+offset_left = -484.0
 offset_top = -156.0
-offset_right = 285.0
+offset_right = 484.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -152,30 +151,10 @@ theme_type_variation = &"ManaTrack"
 step = 0.0
 show_percentage = false
 
-[node name="Abilities" type="HBoxContainer" parent="Root/CombatDock/Rows"]
+[node name="Abilities" type="GridContainer" parent="Root/CombatDock/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-
-[node name="FrostBolt" parent="Root/CombatDock/Rows/Abilities" instance=ExtResource("Slot")]
-unique_name_in_owner = true
-layout_mode = 2
-spell_name = "Frost Bolt"
-shortcut = "LMB"
-glyph = 0
-accent = Color(0.517647, 0.874510, 0.960784, 1.000000)
-
-[node name="Pulse" parent="Root/CombatDock/Rows/Abilities" instance=ExtResource("Slot")]
-unique_name_in_owner = true
-layout_mode = 2
-spell_name = "Pulse"
-shortcut = "SPACE"
-glyph = 1
-accent = Color(0.843137, 0.631373, 0.988235, 1.000000)
-
-[node name="Mend" parent="Root/CombatDock/Rows/Abilities" instance=ExtResource("Slot")]
-unique_name_in_owner = true
-layout_mode = 2
-spell_name = "Mend"
-shortcut = "Q"
-glyph = 2
-accent = Color(0.643137, 0.898039, 0.698039, 1.000000)
+columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6

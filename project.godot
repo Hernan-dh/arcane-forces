@@ -38,6 +38,26 @@ move_down={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventKey,"keycode":4194322)]
 }
+spell_frost_bolt={
+"deadzone": 0.2,
+"events": [Object(InputEventMouseButton,"button_index":1)]
+}
+spell_pulse={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":32)]
+}
+spell_mend={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":81)]
+}
+spell_rune_lance={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":70)]
+}
+spell_aether_storm={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":67)]
+}
 
 [layer_names]
 

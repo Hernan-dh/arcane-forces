@@ -9,7 +9,6 @@ const ManaPool = preload("res://scenes/player/mana_pool.gd")
 var walk_phase := 0.0
 var aim_cursor := Vector2(-1, -1)
 
-@onready var visuals: Node3D = $Visuals
 @onready var left_leg: Node3D = $Visuals/LegLeft
 @onready var right_leg: Node3D = $Visuals/LegRight
 @onready var vitals: Combatant = $Combatant
@@ -60,6 +59,3 @@ func teleport_to(point: Vector3):
 	global_position = point
 	force_update_transform()
 	reset_physics_interpolation()
-
-func show_pulse(active: bool):
-	visuals.scale = Vector3.ONE * (1.08 if active else 1.0)

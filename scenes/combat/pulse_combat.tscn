@@ -1,12 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/pulse_combat.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/combat/area_damage.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/spells/spell_caster.gd" id="Caster"]
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Resource" path="res://scenes/spells/frost_bolt.tres" id="FrostBolt"]
+[ext_resource type="Resource" path="res://scenes/spells/pulse.tres" id="Pulse"]
+[ext_resource type="Resource" path="res://scenes/spells/mend.tres" id="Mend"]
+[ext_resource type="Resource" path="res://scenes/spells/rune_lance.tres" id="RuneLance"]
+[ext_resource type="Resource" path="res://scenes/spells/aether_storm.tres" id="AetherStorm"]
 
 [node name="PulseCombat" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Pulse" type="Node3D" parent="."]
-script = ExtResource("2")
+[node name="SpellCaster" type="Node3D" parent="."]
+script = ExtResource("Caster")
+loadout = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm")])
 
 [node name="Projectiles" type="Node3D" parent="."]

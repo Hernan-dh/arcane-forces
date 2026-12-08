@@ -13,7 +13,13 @@ const Layers = preload("res://physics/layers.gd")
 @export_flags_3d_physics var cover_mask := Layers.WORLD
 
 func strike(center: Vector3, source_team: int = Combatant.Team.NEUTRAL):
-	var space := get_world_3d().direct_space_state
+	apply_in_space(get_world_3d().direct_space_state, center, radius, damage, source_team,
+		effect_on_hit, target_mask, cover_mask)
+
+static func apply_in_space(
+	space: PhysicsDirectSpaceState3D, center: Vector3, radius: float, damage: int,
+	source_team: int, effect_on_hit: Effect, target_mask: int, cover_mask: int
+):
 	for body in Queries.bodies_in_radius(space, center, radius, target_mask):
 		var target := Queries.combatant_of(body)
 		if target == null or body.is_queued_for_deletion():

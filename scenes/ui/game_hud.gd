@@ -1,9 +1,12 @@
 extends CanvasLayer
 
 const Mage = preload("res://scenes/player/player.gd")
-const Combat = preload("res://scenes/combat/pulse_combat.gd")
 const Slot = preload("res://scenes/ui/ability_slot.gd")
+const SlotScene = preload("res://scenes/ui/ability_slot.tscn")
 const ManaPool = preload("res://scenes/player/mana_pool.gd")
+const Caster = preload("res://scenes/spells/spell_caster.gd")
+const Spell = preload("res://scenes/spells/spell_definition.gd")
+const Aim = preload("res://scenes/spells/spell_aim.gd")
 
 @onready var root: Control = $Root
 @onready var location_panel: PanelContainer = $Root/LocationPanel
@@ -16,7 +19,9 @@ const ManaPool = preload("res://scenes/player/mana_pool.gd")
 @onready var mana_regen: Label = %Regen
 @onready var health_track: ProgressBar = %HealthTrack
 @onready var mana_track: ProgressBar = %ManaTrack
-@onready var slots: Array[Slot] = [%FrostBolt, %Pulse, %Mend]
+@onready var abilities: GridContainer = %Abilities
+
+var slots: Array[Slot] = []
 
 func _ready():
 	root.resized.connect(_fit_hud)
@@ -31,7 +36,15 @@ func bind_resources(player: Mage):
 	_set_health(player.vitals.health, player.vitals.max_health)
 	_set_mana(player.mana.current, player.mana.max_mana, player.mana)
 
-func display(area: String, attuned: int, total_obelisks: int, player: Mage, combat: Combat):
+func bind_loadout(loadout: Array[Spell]):
+	for definition in loadout:
+		var slot := SlotScene.instantiate() as Slot
+		abilities.add_child(slot)
+		slot.configure(definition)
+		slots.append(slot)
+	_fit_hud()
+
+func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim):
 	status.text = area
 	obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
 	var active_effects := player.vitals.effects.labels()
@@ -46,10 +59,8 @@ func display(area: String, attuned: int, total_obelisks: int, player: Mage, comb
 			regen_label = "+%s/s" % str(snappedf(player.mana.regeneration_rate, 0.1))
 	mana_regen.text = regen_label
 
-	for i in slots.size():
-		var spell := i as Combat.Spell
-		slots[i].display(combat.mana_cost(spell), combat.cast_state(player, spell),
-			combat.cooldown_left(spell), combat.cooldown_duration(spell))
+	for slot in slots:
+		slot.display(caster, aim)
 
 func _set_health(current: int, maximum: int):
 	health_track.max_value = maximum
@@ -64,9 +75,21 @@ func _set_mana(current: float, maximum: int, pool: ManaPool):
 func _fit_hud():
 	if dock.size.x <= 0.0 or root.size.x <= 0.0:
 		return
+	var window_width := get_window().size.x
+	var columns := 5
+	if window_width < 780:
+		columns = 3
+	if window_width < 410:
+		columns = 2
+	columns = mini(columns, maxi(1, slots.size()))
+	if abilities.columns != columns:
+		abilities.columns = columns
+		var width := 24.0 + 184.0 * columns + 8.0 * (columns - 1)
+		dock.offset_left = -width * 0.5
+		dock.offset_right = width * 0.5
 	dock.pivot_offset = Vector2(dock.size.x * 0.5, dock.size.y)
 	# The world keeps its virtual viewport. Offset its downscaling for UI text.
-	var pixels_per_unit := maxf(0.01, float(get_window().size.x) / root.size.x)
+	var pixels_per_unit := maxf(0.01, float(window_width) / root.size.x)
 	var desired_scale := maxf(1.0, 1.0 / pixels_per_unit)
 	var available_width := maxf(1.0, root.size.x - 26.0 / pixels_per_unit)
 	dock.scale = Vector2.ONE * minf(desired_scale, available_width / dock.size.x)

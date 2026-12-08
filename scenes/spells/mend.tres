@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/direct_effect.gd" id="Payload"]
+
+[sub_resource type="Resource" id="Resource_payload"]
+script = ExtResource("Payload")
+healing = 2
+
+[resource]
+script = ExtResource("Definition")
+id = &"mend"
+display_name = "Mend"
+action = &"spell_mend"
+shortcut = "Q"
+accent = Color(0.64, 0.90, 0.71, 1)
+aim_mode = 3
+mana_cost = 30
+cooldown = 5.0
+cast_time = 0.4
+radius = 1.12
+requires_missing_health = true
+effects = Array[ExtResource("Effect")]([SubResource("Resource_payload")])
