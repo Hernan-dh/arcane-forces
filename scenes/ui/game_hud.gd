@@ -77,6 +77,8 @@ func _fit_hud():
 		return
 	var window_width := get_window().size.x
 	var columns := 5
+	if slots.size() == 6:
+		columns = 6 if window_width >= 1090 else 3
 	if window_width < 780:
 		columns = 3
 	if window_width < 410:

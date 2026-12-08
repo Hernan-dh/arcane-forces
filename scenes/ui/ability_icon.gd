@@ -1,6 +1,6 @@
 extends Control
 
-enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL }
+enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET }
 
 @export var glyph := Glyph.FROST
 @export var ink := Color("#8ddff5")
@@ -41,3 +41,8 @@ func _draw():
 				var angle := TAU * i / 3.0
 				draw_arc(center, 8.5, angle, angle + 1.48, 12, ink, 1.6, true)
 			draw_circle(center, 2.5, ink.lightened(0.32))
+		Glyph.COMET:
+			var head := center + Vector2(5, -5)
+			draw_line(center + Vector2(-10, 10), head, ink.darkened(0.14), 2.8, true)
+			draw_line(center + Vector2(-6, 11), center + Vector2(2, 3), ink, 1.1, true)
+			draw_circle(head, 4.0, ink.lightened(0.35))

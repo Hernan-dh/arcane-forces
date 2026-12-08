@@ -9,6 +9,8 @@ const COVER := Layers.WORLD | Layers.PROPS
 var target: Combatant
 var target_visible := false
 var direction := Vector3.ZERO
+var cursor_point := Vector3.ZERO
+var has_cursor_point := false
 var ground := Vector3.ZERO
 var has_ground := false
 var ground_visible := false
@@ -31,9 +33,18 @@ func sample(camera: Camera3D, cursor: Vector2, caster: Combatant):
 	var target_ray := PhysicsRayQueryParameters3D.create(eye, far_end, COVER | Layers.ACTORS, [caster.body.get_rid()])
 	var actor_hit := space.intersect_ray(target_ray)
 	if not actor_hit.is_empty():
+		cursor_point = actor_hit.position
+		has_cursor_point = true
 		target = Queries.combatant_of(actor_hit.collider)
 		if is_instance_valid(target):
 			target_visible = Queries.clear_between(space, caster.hit_center(), target.hit_center(), COVER)
+	else:
+		# A click into open air still supplies a point on the projectile's launch plane.
+		var plane := Plane(Vector3.UP, caster.hit_center().y)
+		var projected: Variant = plane.intersects_ray(eye, ray_normal)
+		if projected != null:
+			cursor_point = projected
+			has_cursor_point = true
 	var terrain_ray := PhysicsRayQueryParameters3D.create(eye, far_end, Layers.WORLD)
 	var surface := space.intersect_ray(terrain_ray)
 	if not surface.is_empty() and (surface.normal as Vector3).y >= 0.65:

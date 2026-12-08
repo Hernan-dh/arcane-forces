@@ -153,6 +153,8 @@ func _fire_payload() -> bool:
 	cast.direction = _locked_aim.direction
 	if spell.aim_mode == Spell.AimMode.TARGETED:
 		cast.direction = (cast.target.hit_center() - cast.origin).normalized()
+	elif spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
+		cast.direction = (_locked_aim.cursor_point - cast.origin).normalized()
 	cast.radius = spell.radius
 	cast.accent = spell.accent
 	cast.projectiles = _projectiles
@@ -178,8 +180,12 @@ func _target_state(spell: Spell, aim: Aim, live: bool) -> State:
 		if not aim.has_ground:
 			return State.NO_TARGET
 		return _range_and_sight(spell, aim.ground + Vector3.UP * 0.7, aim.ground_visible, live)
-	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and aim.direction.is_zero_approx():
-		return State.NO_TARGET
+	if spell.aim_mode == Spell.AimMode.DIRECTIONAL:
+		if spell.aim_at_cursor_point:
+			if not aim.has_cursor_point or aim.cursor_point.distance_squared_to(_caster.hit_center()) < 0.0001:
+				return State.NO_TARGET
+		elif aim.direction.is_zero_approx():
+			return State.NO_TARGET
 	return State.READY
 
 func _range_and_sight(spell: Spell, point: Vector3, visible_when_sampled: bool, live: bool) -> State:

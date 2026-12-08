@@ -12,6 +12,7 @@ enum TargetTeam { ENEMY, ALLY, ANY }
 @export var shortcut: String
 @export var accent := Color("#9cdcf6")
 @export var aim_mode := AimMode.SELF
+@export var aim_at_cursor_point := false
 @export var target_team := TargetTeam.ENEMY
 @export var area_at_cursor := false
 @export_range(0.1, 30.0, 0.1, "or_greater") var reach := 8.0

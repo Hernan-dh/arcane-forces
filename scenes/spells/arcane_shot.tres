@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/launch_projectile.gd" id="Payload"]
+[ext_resource type="PackedScene" path="res://scenes/combat/arcane_shot.tscn" id="Projectile"]
+
+[sub_resource type="Resource" id="Resource_payload"]
+script = ExtResource("Payload")
+projectile_scene = ExtResource("Projectile")
+
+[resource]
+script = ExtResource("Definition")
+id = &"arcane_shot"
+display_name = "Arcane Shot"
+action = &"basic_attack"
+shortcut = "LMB"
+accent = Color(0.88, 0.62, 1, 1)
+aim_mode = 1
+aim_at_cursor_point = true
+cooldown = 0.28
+effects = Array[ExtResource("Effect")]([SubResource("Resource_payload")])

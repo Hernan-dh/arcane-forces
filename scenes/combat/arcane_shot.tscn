@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/projectile.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/ruins/crystal.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Core"]
+shading_mode = 0
+albedo_color = Color(1, 0.77, 1, 1)
+emission_enabled = true
+emission = Color(0.77, 0.27, 1, 1)
+emission_energy_multiplier = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Glow"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(0.76, 0.37, 1, 0.41)
+
+[node name="ArcaneShot" type="Node3D"]
+script = ExtResource("1")
+speed = 22.0
+lifetime = 0.82
+prop_impact = 5.0
+
+[node name="Comet" type="MeshInstance3D" parent="."]
+rotation = Vector3(-1.5707964, 0, 0)
+scale = Vector3(0.22, 0.55, 0.22)
+mesh = ExtResource("2")
+material_override = SubResource("Core")
+cast_shadow = 0
+
+[node name="Wake" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.36)
+rotation = Vector3(-1.5707964, 0, 0)
+scale = Vector3(0.30, 0.84, 0.30)
+mesh = ExtResource("2")
+material_override = SubResource("Glow")
+cast_shadow = 0

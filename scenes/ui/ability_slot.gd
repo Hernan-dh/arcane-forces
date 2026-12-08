@@ -22,7 +22,10 @@ func configure(definition: Spell):
 	icon.glyph = _glyph()
 	icon.ink = spell.accent
 	icon.queue_redraw()
-	cost_label.text = "%d mana/tick" % spell.mana_cost if spell.is_channeled() else "%d mana" % spell.mana_cost
+	if spell.mana_cost == 0:
+		cost_label.text = "No mana cost"
+	else:
+		cost_label.text = "%d mana/tick" % spell.mana_cost if spell.is_channeled() else "%d mana" % spell.mana_cost
 
 func display(caster: Caster, aim: Aim):
 	var state := caster.state_for(spell, aim)
@@ -50,6 +53,8 @@ func display(caster: Caster, aim: Aim):
 		Caster.State.NO_TARGET:
 			label_color = Color("#bbc1d0")
 			message = "Aim at ground" if spell.area_at_cursor else "Aim at target"
+			if spell.aim_mode == Spell.AimMode.DIRECTIONAL:
+				message = "Aim to fire"
 		Caster.State.OUT_OF_RANGE:
 			label_color = Color("#f7b19a")
 			message = "Out of range"
@@ -74,6 +79,8 @@ func display(caster: Caster, aim: Aim):
 func _glyph() -> AbilityIcon.Glyph:
 	if spell.is_channeled():
 		return AbilityIcon.Glyph.CHANNEL
+	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
+		return AbilityIcon.Glyph.COMET
 	match spell.aim_mode:
 		Spell.AimMode.TARGETED: return AbilityIcon.Glyph.TARGET
 		Spell.AimMode.DIRECTIONAL: return AbilityIcon.Glyph.FROST
