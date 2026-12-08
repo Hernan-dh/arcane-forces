@@ -29,7 +29,7 @@ ring_segments = 6
 
 [node name="Enemy" type="CharacterBody3D"]
 collision_layer = 4
-collision_mask = 15
+collision_mask = 47
 floor_snap_length = 0.28
 script = ExtResource("Enemy")
 

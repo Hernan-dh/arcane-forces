@@ -58,15 +58,7 @@ func _resolve_phase(target: Combatant):
 	recovery = swipe_recovery
 
 func _blink_path_clear() -> bool:
-	var displacement := blink_goal - global_position
-	if displacement.length() > blink_range or test_move(global_transform, displacement):
-		return false
-	# Stay on a continuous stretch of floor, including at the destination.
-	var samples := maxi(1, ceili(displacement.length() / 0.35))
-	for i in range(1, samples + 1):
-		if not floor_at(global_position + displacement * (float(i) / samples)):
-			return false
-	return true
+	return global_position.distance_to(blink_goal) <= blink_range and can_displace_to(blink_goal)
 
 func _reset_attack():
 	phase = Phase.STALK

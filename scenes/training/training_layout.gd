@@ -14,6 +14,8 @@ const FRONT := -8.0
 const REAR := 8.0
 const BRIDGE_START := -11.0
 
+var floor_centers := PackedVector3Array()
+
 @onready var terrain: StaticBody3D = $Terrain
 
 func _ready():
@@ -40,12 +42,15 @@ func _build_floor():
 			if x == 0:
 				color_index = 2
 			var span := Vector3(0.97, 0.40, 0.97)
-			var stone := Transform3D(Basis.from_scale(span), Vector3(x, -0.20, z + 0.5))
+			var center := Vector3(x, 0, z + 0.5)
+			floor_centers.append(center)
+			var stone := Transform3D(Basis.from_scale(span), center + Vector3.DOWN * 0.20)
 			groups[color_index].append(stone)
 	for x in range(-1, 2):
 		for z in range(int(BRIDGE_START), int(FRONT)):
-			var bridge_stone := Transform3D(Basis.from_scale(Vector3(0.97, 0.40, 0.97)),
-				Vector3(x, -0.20, z + 0.5))
+			var center := Vector3(x, 0, z + 0.5)
+			floor_centers.append(center)
+			var bridge_stone := Transform3D(Basis.from_scale(Vector3(0.97, 0.40, 0.97)), center + Vector3.DOWN * 0.20)
 			groups[1 + absi(x) % 2].append(bridge_stone)
 	var paving := Meshes.flagstone(0.095)
 	for i in range(groups.size()):

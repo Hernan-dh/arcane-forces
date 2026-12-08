@@ -8,6 +8,7 @@ const Layout = preload("res://scenes/training/training_layout.gd")
 var encounter: Encounter
 @onready var checkpoint: Marker3D = $Checkpoint
 @onready var reset_rune: Marker3D = $ResetRune
+@onready var layout: Layout = $Layout
 
 func _ready():
 	reset_encounter()

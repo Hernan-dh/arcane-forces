@@ -8,6 +8,7 @@ const GameHUD = preload("res://scenes/ui/game_hud.gd")
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
 const TrainingCourt = preload("res://scenes/training/training_court.gd")
+const LedgeGuard = preload("res://physics/ledge_guard.gd")
 
 class CastInput:
 	var spell: Spell
@@ -27,8 +28,10 @@ var _live_aim := Aim.new()
 @onready var hud: GameHUD = $GameHUD
 @onready var spawn: Marker3D = $Spawn
 @onready var training: TrainingCourt = $TrainingCourt
+@onready var ledges: LedgeGuard = $LedgeGuards
 
 func _ready():
+	_build_ledge_guards()
 	camera.follow(hero)
 	ruins.track_player(hero)
 	hero.vitals.defeated.connect(_request_recovery)
@@ -37,6 +40,16 @@ func _ready():
 	hud.bind_loadout(combat.spells.loadout)
 	_live_aim.direction = hero.global_basis.z
 	update_hud()
+
+func _build_ledge_guards():
+	var cells: Dictionary[Vector2i, bool] = {}
+	for tile in ruins.tiles:
+		var world_center := ruins.to_global(Vector3(tile.x, 0, tile.y))
+		cells[ledges.cell_at(world_center)] = true
+	for center in training.layout.floor_centers:
+		cells[ledges.cell_at(training.layout.to_global(center))] = true
+	# Join the bridge and court before outlining so the shared seam stays open.
+	ledges.build(cells)
 
 func _physics_process(delta: float):
 	if return_requested:

@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const TerrainLayers = preload("res://physics/layers.gd")
 const PUSH_FORCE := 14.0
 const PUSH_SPEED_LIMIT := 4.0
 var _surfaces: Dictionary[Area3D, float] = {}
@@ -17,6 +18,17 @@ func enter_surface(surface: Area3D, speed: float):
 
 func leave_surface(surface: Area3D):
 	_surfaces.erase(surface)
+
+func floor_at(point: Vector3) -> bool:
+	var probe := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 0.34, point + Vector3.DOWN * 0.54, TerrainLayers.WORLD
+	)
+	var hit := get_world_3d().direct_space_state.intersect_ray(probe)
+	return not hit.is_empty() and (hit.normal as Vector3).y > 0.65
+
+func can_displace_to(point: Vector3) -> bool:
+	# Sweep the same body used for movement, including its ledge collision mask.
+	return floor_at(point) and not test_move(global_transform, point - global_position)
 
 func terrain_speed_multiplier() -> float:
 	var multiplier := 1.0

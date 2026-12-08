@@ -89,13 +89,6 @@ func walk(heading: Vector3, speed: float) -> Vector3:
 			return path * speed
 	return Vector3.ZERO
 
-func floor_at(point: Vector3) -> bool:
-	var probe := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * 0.34, point + Vector3.DOWN * 0.54, Layers.WORLD
-	)
-	var hit := get_world_3d().direct_space_state.intersect_ray(probe)
-	return not hit.is_empty() and (hit.normal as Vector3).y > 0.65
-
 func teleport_safely(point: Vector3):
 	global_position = point
 	velocity = Vector3.ZERO
