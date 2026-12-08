@@ -8,6 +8,7 @@ const Combatant = preload("res://scenes/combat/combatant.gd")
 const ManaPool = preload("res://scenes/player/mana_pool.gd")
 const Queries = preload("res://scenes/combat/combat_queries.gd")
 const Visuals = preload("res://scenes/spells/spell_visuals.gd")
+const CastingAttachments = preload("res://scenes/spells/casting_attachments.gd")
 
 signal cast_started(spell: Spell, aim: Aim)
 signal payload_released(spell: Spell, direction: Vector3)
@@ -22,6 +23,7 @@ var _caster: Combatant
 var _mana: ManaPool
 var _projectiles: Node3D
 var _visuals: Node3D
+var _attachments: CastingAttachments
 var _cooldowns: Dictionary[StringName, float] = {}
 var _locked_aim: Aim
 var _windup_left := 0.0
@@ -31,9 +33,10 @@ var _channel_live := false
 var _marker: MeshInstance3D
 var _marker_material: StandardMaterial3D
 
-func configure(actor: Combatant, mana: ManaPool, projectiles: Node3D):
+func configure(actor: Combatant, mana: ManaPool, projectiles: Node3D, attachments: CastingAttachments = null):
 	_caster = actor
 	_mana = mana
+	_attachments = attachments
 	set_payload_parents(projectiles)
 	_caster.hit_received.connect(_interrupt_on_hit)
 	_marker = MeshInstance3D.new()
@@ -166,13 +169,15 @@ func _fire_payload() -> bool:
 	cast.center = _locked_aim.ground if _uses_cursor_area(spell) else cast.target.body.global_position
 	cast.direction = _locked_aim.direction
 	if spell.aim_mode == Spell.AimMode.TARGETED:
-		cast.direction = (cast.target.hit_center() - cast.origin).normalized()
-	elif spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
-		cast.direction = (_locked_aim.cursor_point - cast.origin).normalized()
+		cast.aim_point = cast.target.hit_center()
+	elif spell.aim_mode == Spell.AimMode.DIRECTIONAL:
+		cast.aim_point = _directional_aim_point(spell, cast.origin)
+	cast.direction = cast.direction_from(cast.origin)
 	cast.radius = spell.radius
 	cast.accent = spell.accent
 	cast.projectiles = _projectiles
 	cast.visuals = _visuals
+	cast.attachments = _attachments
 	if not _mana.spend(spell.mana_cost):
 		return false
 	var pose_direction := Vector3.ZERO
@@ -184,6 +189,16 @@ func _fire_payload() -> bool:
 	for effect in spell.effects:
 		effect.apply(cast)
 	return true
+
+func _directional_aim_point(spell: Spell, origin: Vector3) -> Vector3:
+	if spell.aim_at_cursor_point:
+		return _locked_aim.cursor_point
+	# Flat directional spells converge on their original aim line at the pointer's distance.
+	var heading := _locked_aim.direction.normalized()
+	var distance := spell.reach
+	if _locked_aim.has_cursor_point:
+		distance = maxf(0.5, (_locked_aim.cursor_point - origin).dot(heading))
+	return origin + heading * distance
 
 func _target_state(spell: Spell, aim: Aim, live: bool) -> State:
 	if spell.aim_mode == Spell.AimMode.TARGETED:

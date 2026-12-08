@@ -3,6 +3,7 @@ extends Node3D
 
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
+const CastingAttachments = preload("res://scenes/spells/casting_attachments.gd")
 
 const HIP_HEIGHT := 0.881
 const HIP_WIDTH := 0.131
@@ -51,7 +52,8 @@ var _release_left := 0.0
 @onready var staff_elbow: Node3D = $Body/StaffArm/Elbow
 @onready var staff_hand: Node3D = $Body/StaffArm/Elbow/Hand
 @onready var staff: Node3D = $Body/StaffArm/Elbow/Hand/Staff
-@onready var focus: MeshInstance3D = $Body/StaffArm/Elbow/Hand/Staff/Focus
+@onready var focus: MeshInstance3D = $Body/StaffArm/Elbow/Hand/Staff/StaffCrystal/Focus
+@onready var casting_attachments: CastingAttachments = $CastingAttachments
 
 func begin_cast(spell: Spell, aim: Aim):
 	_casting = spell
@@ -72,6 +74,8 @@ func release_cast(spell: Spell, direction: Vector3):
 	_cast_direction = direction
 	_channeling = spell.is_channeled()
 	_release_left = RECOVERY
+	# The caster samples the rig immediately after the release signal.
+	_pose(1.0)
 
 func finish_cast():
 	_casting = null

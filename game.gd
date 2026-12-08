@@ -35,7 +35,7 @@ func _ready():
 	camera.follow(hero)
 	ruins.track_player(hero)
 	hero.vitals.defeated.connect(_request_recovery)
-	combat.spells.configure(hero.vitals, hero.mana, combat.projectiles)
+	combat.spells.configure(hero.vitals, hero.mana, combat.projectiles, hero.visuals.casting_attachments)
 	combat.spells.cast_started.connect(hero.visuals.begin_cast)
 	combat.spells.payload_released.connect(hero.visuals.release_cast)
 	combat.spells.cast_finished.connect(hero.visuals.finish_cast)
@@ -76,6 +76,8 @@ func _physics_process(delta: float):
 		spells.set_payload_parents(combat.projectiles)
 	if spells.active != null and spells.active.is_channeled() and not Input.is_action_pressed(spells.active.action):
 		spells.cancel()
+	# Advance the rig before spells can release. The release pose then supplies the launch marker.
+	hero.animate(delta, spells.active_progress())
 	spells.advance(delta)
 	_live_aim = Aim.new()
 	_live_aim.sample(camera, hero.aim_cursor, hero.vitals)
@@ -91,7 +93,6 @@ func _physics_process(delta: float):
 	combat.advance(hero.vitals, delta)
 	if in_training:
 		training.encounter.advance(hero.vitals, delta)
-	hero.animate(delta, spells.active_progress())
 
 func _process(_delta: float):
 	update_hud()

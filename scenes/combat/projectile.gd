@@ -22,7 +22,7 @@ var _time_left := 0.0
 func _ready():
 	set_physics_process(false)
 
-func launch(origin: Vector3, heading: Vector3, source: Combatant = null):
+func launch(origin: Vector3, heading: Vector3, source: Combatant = null, check_clearance := false):
 	if heading.is_zero_approx():
 		queue_free()
 		return
@@ -38,6 +38,18 @@ func launch(origin: Vector3, heading: Vector3, source: Combatant = null):
 	look_at(origin + _direction, up)
 	force_update_transform()
 	reset_physics_interpolation()
+	if check_clearance and is_instance_valid(source):
+		var cover_mask := hit_mask & (Layers.WORLD | Layers.PROPS)
+		var start := source.hit_center()
+		if cover_mask != 0 and not start.is_equal_approx(origin):
+			# A staff tip can reach past thin cover even while the caster is still behind it.
+			var clearance := PhysicsRayQueryParameters3D.create(start, origin, cover_mask, _excluded)
+			clearance.hit_from_inside = true
+			var space := get_world_3d().direct_space_state
+			var hit := space.intersect_ray(clearance)
+			if not hit.is_empty():
+				_impact(hit, space)
+				return
 	set_physics_process(true)
 
 func _physics_process(delta: float):
@@ -49,16 +61,19 @@ func _physics_process(delta: float):
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(ray)
 	if not hit.is_empty():
-		var target := Queries.combatant_of(hit.collider)
-		if target != null:
-			target.receive_damage(damage, _team, global_position - _direction, effect_on_hit)
-		var prop := hit.collider as RigidBody3D
-		if prop != null:
-			EnvironmentImpact.strike_prop(prop, _direction * prop_impact, hit.position, damage)
-		EnvironmentImpact.disturb_surface(space, hit.position + Vector3.UP * 0.035, 0.87)
-		queue_free()
+		_impact(hit, space)
 		return
 	global_position = next
 	_time_left -= step
 	if _time_left <= 0.0:
 		queue_free()
+
+func _impact(hit: Dictionary, space: PhysicsDirectSpaceState3D):
+	var target := Queries.combatant_of(hit.collider)
+	if target != null:
+		target.receive_damage(damage, _team, global_position - _direction, effect_on_hit)
+	var prop := hit.collider as RigidBody3D
+	if prop != null:
+		EnvironmentImpact.strike_prop(prop, _direction * prop_impact, hit.position, damage)
+	EnvironmentImpact.disturb_surface(space, hit.position + Vector3.UP * 0.035, 0.87)
+	queue_free()

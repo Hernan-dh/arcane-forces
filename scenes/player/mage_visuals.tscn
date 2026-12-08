@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/player/mage_visuals.gd" id="Rig"]
+[ext_resource type="Script" path="res://scenes/spells/casting_attachments.gd" id="CastingAttachments"]
 
 [node name="MageVisuals" type="Node3D"]
 script = ExtResource("Rig")
@@ -21,6 +22,9 @@ script = ExtResource("Rig")
 
 [node name="Head" type="Node3D" parent="Body"]
 
+[node name="Chest" type="Marker3D" parent="Body"]
+position = Vector3(0, 1.285, 0.181)
+
 [node name="FreeArm" type="Node3D" parent="Body"]
 position = Vector3(-0.248, 1.423, 0.026)
 
@@ -28,6 +32,9 @@ position = Vector3(-0.248, 1.423, 0.026)
 rotation = Vector3(-0.28, 0.12, 0.03)
 
 [node name="Hand" type="Node3D" parent="Body/FreeArm/Elbow"]
+
+[node name="FreeHand" type="Marker3D" parent="Body/FreeArm/Elbow/Hand"]
+position = Vector3(0.008, -0.034, 0.064)
 
 [node name="StaffArm" type="Node3D" parent="Body"]
 position = Vector3(0.25, 1.423, 0.024)
@@ -37,9 +44,20 @@ rotation = Vector3(-1.12, 0.10, 0.24)
 
 [node name="Hand" type="Node3D" parent="Body/StaffArm/Elbow"]
 
-[node name="Staff" type="Node3D" parent="Body/StaffArm/Elbow/Hand"]
+[node name="Staff" type="Marker3D" parent="Body/StaffArm/Elbow/Hand"]
 position = Vector3(0.012, -0.035, 0.059)
 
-[node name="Focus" type="MeshInstance3D" parent="Body/StaffArm/Elbow/Hand/Staff"]
+[node name="StaffCrystal" type="Marker3D" parent="Body/StaffArm/Elbow/Hand/Staff"]
 position = Vector3(-0.007, 0.795, 0)
+
+[node name="Focus" type="MeshInstance3D" parent="Body/StaffArm/Elbow/Hand/Staff/StaffCrystal"]
 scale = Vector3(0.15, 0.213, 0.15)
+
+[node name="CastingAttachments" type="Node" parent="."]
+script = ExtResource("CastingAttachments")
+points = Dictionary[StringName, NodePath]({
+&"chest": NodePath("../Body/Chest"),
+&"free_hand": NodePath("../Body/FreeArm/Elbow/Hand/FreeHand"),
+&"staff_crystal": NodePath("../Body/StaffArm/Elbow/Hand/Staff/StaffCrystal"),
+&"staff_grip": NodePath("../Body/StaffArm/Elbow/Hand/Staff")
+})

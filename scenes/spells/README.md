@@ -10,6 +10,10 @@ Create a resource using `spell_definition.gd`. Give it a unique ID, mana cost, w
 
 Standard effects launch projectiles, apply direct damage or healing, or strike an area. To add a payload, derive a resource from `spell_effect.gd` and implement `apply(cast)`. It receives the resolved source, target, center, direction, radius, projectile parent, and visual parent.
 
+Projectile effects default to `staff_crystal`. Set their `attachment` to another marker ID to change the launch point. The mage also exposes `free_hand`, `staff_grip`, and `chest`. Register new markers on the rig's `CastingAttachments` node. An empty or missing ID uses the actor's hit center.
+
+Custom effects can use `cast.attachment(id)` to get a marker for a glow, particle emitter, or other visual that follows the rig. Use `cast.direction_from(marker.global_position)` to aim a moving effect from that marker at the resolved aim point.
+
 Spells pay mana when their payload fires. A blocked or interrupted wind-up is free. Normal spells start cooldown when they fire. A channel starts cooldown when it ends after firing at least once. Channel keys must be held, and the caster can interrupt a wind-up or channel when hit.
 
 Arcane Shot is the basic attack on left click. It fires immediately, uses no mana, and shares the spell system's cooldown and impact handling. Frost Bolt is bound to `1`.
