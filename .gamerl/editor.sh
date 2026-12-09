@@ -5,4 +5,4 @@ godot --headless --import
 cp -R /opt/godot-web-editor/. "$GAMERL_OUT/"
 rm -f "$GAMERL_OUT/godot.editor.html" "$GAMERL_OUT/service.worker.js" "$GAMERL_OUT/offline.html" "$GAMERL_OUT/manifest.json"
 cp .gamerl/editor/index.html "$GAMERL_OUT/index.html"
-tar -czf "$GAMERL_OUT/project.tar.gz" --exclude=./.git --exclude=./.gamerl --exclude=./build .
+tar -czf "$GAMERL_OUT/project.tar.gz" --exclude=./.git --exclude=./.gamerl --exclude=./build --exclude=./references .

@@ -1,0 +1,197 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/environment/ruins_layout.gd" id="Layout"]
+[ext_resource type="Script" path="res://scenes/environment/terrain_route.gd" id="Route"]
+
+[sub_resource type="Resource" id="Causeway1"]
+script = ExtResource("Route")
+start = Vector2(-9, 1)
+end = Vector2(-17, 2)
+radius = 4.25
+
+[sub_resource type="Resource" id="Causeway2"]
+script = ExtResource("Route")
+start = Vector2(9, 0)
+end = Vector2(17, 0)
+radius = 4.15
+
+[sub_resource type="Resource" id="Causeway3"]
+script = ExtResource("Route")
+start = Vector2(0, -9)
+end = Vector2(0, -19)
+radius = 4.45
+
+[sub_resource type="Resource" id="Causeway4"]
+script = ExtResource("Route")
+start = Vector2(9, -27)
+end = Vector2(19, -27)
+radius = 4.0
+
+[sub_resource type="Resource" id="Causeway5"]
+script = ExtResource("Route")
+start = Vector2(28, -10)
+end = Vector2(28, -19)
+radius = 4.25
+
+[sub_resource type="Resource" id="Causeway6"]
+script = ExtResource("Route")
+start = Vector2(27, 10)
+end = Vector2(27, 17)
+radius = 4.05
+
+[sub_resource type="Resource" id="Causeway7"]
+script = ExtResource("Route")
+start = Vector2(10, 24)
+end = Vector2(18, 24)
+radius = 3.6
+
+[sub_resource type="Resource" id="Causeway8"]
+script = ExtResource("Route")
+start = Vector2(-25, -9)
+end = Vector2(-17, -16)
+radius = 3.9
+
+[sub_resource type="Resource" id="Causeway9"]
+script = ExtResource("Route")
+start = Vector2(-17, -16)
+end = Vector2(-10, -22)
+radius = 3.65
+
+[sub_resource type="Resource" id="Causeway10"]
+script = ExtResource("Route")
+start = Vector2(-36, -4)
+end_site = &"RootChapel"
+end = Vector2(3, 3)
+radius = 1.9
+
+[sub_resource type="Resource" id="Causeway11"]
+script = ExtResource("Route")
+start = Vector2(5, -36)
+end_site = &"ArchiveVault"
+end = Vector2(-2, 3)
+radius = 1.9
+
+[sub_resource type="Resource" id="Causeway12"]
+script = ExtResource("Route")
+start = Vector2(31, 35)
+end_site = &"VeiledSanctuary"
+end = Vector2(-1, -2)
+radius = 1.78
+
+[sub_resource type="Resource" id="Trail1"]
+script = ExtResource("Route")
+start = Vector2(-13, 2)
+end = Vector2(-21, 3)
+radius = 1.75
+
+[sub_resource type="Resource" id="Trail2"]
+script = ExtResource("Route")
+start = Vector2(-21, 3)
+end = Vector2(-29, 1)
+radius = 1.9
+
+[sub_resource type="Resource" id="Trail3"]
+script = ExtResource("Route")
+start = Vector2(-29, 1)
+end = Vector2(-34, -3)
+radius = 1.65
+
+[sub_resource type="Resource" id="Trail4"]
+script = ExtResource("Route")
+start = Vector2(-34, -3)
+end = Vector2(-36, -4)
+radius = 1.5
+
+[sub_resource type="Resource" id="Trail5"]
+script = ExtResource("Route")
+start = Vector2(-29, 1)
+end = Vector2(-32, 11)
+radius = 1.6
+
+[sub_resource type="Resource" id="Trail6"]
+script = ExtResource("Route")
+start = Vector2(-32, 11)
+end = Vector2(-25, 13)
+radius = 1.6
+
+[sub_resource type="Resource" id="Trail7"]
+script = ExtResource("Route")
+start = Vector2(-25, 13)
+end = Vector2(-20, 5)
+radius = 1.75
+
+[sub_resource type="Resource" id="Trail8"]
+script = ExtResource("Route")
+start = Vector2(-24, -12)
+end = Vector2(-24, -5)
+radius = 1.7
+
+[sub_resource type="Resource" id="Trail9"]
+script = ExtResource("Route")
+start = Vector2(-24, -5)
+end = Vector2(-21, 3)
+radius = 1.7
+
+[sub_resource type="Resource" id="Trail10"]
+script = ExtResource("Route")
+start = Vector2(16, 24)
+end = Vector2(20, 17)
+radius = 1.65
+
+[sub_resource type="Resource" id="Trail11"]
+script = ExtResource("Route")
+start = Vector2(20, 17)
+end = Vector2(27, 16)
+radius = 1.65
+
+[sub_resource type="Resource" id="Trail12"]
+script = ExtResource("Route")
+start = Vector2(16, 24)
+end = Vector2(21, 30)
+radius = 1.8
+
+[sub_resource type="Resource" id="Trail13"]
+script = ExtResource("Route")
+start = Vector2(21, 30)
+end = Vector2(27, 34)
+radius = 1.75
+
+[sub_resource type="Resource" id="Trail14"]
+script = ExtResource("Route")
+start = Vector2(27, 34)
+end = Vector2(33, 33)
+radius = 1.8
+
+[sub_resource type="Resource" id="Trail15"]
+script = ExtResource("Route")
+start = Vector2(33, 33)
+end = Vector2(36, 24)
+radius = 1.7
+
+[sub_resource type="Resource" id="Trail16"]
+script = ExtResource("Route")
+start = Vector2(36, 24)
+end = Vector2(31, 17)
+radius = 1.6
+
+[sub_resource type="Resource" id="Trail17"]
+script = ExtResource("Route")
+start = Vector2(31, 17)
+end = Vector2(27, 16)
+radius = 1.65
+
+[resource]
+script = ExtResource("Layout")
+shelves = Array[Rect2]([Rect2(0, 0, 12.6, 11.45), Rect2(-26, 2, 15.5, 14.7), Rect2(-29, 10, 11.0, 9.7), Rect2(27, 0, 15.8, 13.6), Rect2(31, -5, 10.7, 10.0), Rect2(-1, -28, 14.4, 11.9), Rect2(-7, -29, 11.1, 8.9), Rect2(28, -27, 12.4, 11.7), Rect2(27, 24, 14.95, 11.5), Rect2(33, 26, 10.2, 8.0), Rect2(29, 32, 10.8, 5.25)])
+causeways = Array[ExtResource("Route")]([SubResource("Causeway1"), SubResource("Causeway2"), SubResource("Causeway3"), SubResource("Causeway4"), SubResource("Causeway5"), SubResource("Causeway6"), SubResource("Causeway7"), SubResource("Causeway8"), SubResource("Causeway9"), SubResource("Causeway10"), SubResource("Causeway11"), SubResource("Causeway12")])
+trails = Array[ExtResource("Route")]([SubResource("Trail1"), SubResource("Trail2"), SubResource("Trail3"), SubResource("Trail4"), SubResource("Trail5"), SubResource("Trail6"), SubResource("Trail7"), SubResource("Trail8"), SubResource("Trail9"), SubResource("Trail10"), SubResource("Trail11"), SubResource("Trail12"), SubResource("Trail13"), SubResource("Trail14"), SubResource("Trail15"), SubResource("Trail16"), SubResource("Trail17")])
+stone_circles = PackedVector3Array(0, 0, 8.4, 27, 0, 11.5, -2, -27, 10.9)
+stone_approach = Rect2i(-3, 4, 7, 8)
+woodland_bounds = Rect2i(-128, -18, 114, 146)
+regions = Dictionary[String, Rect2]({
+"Sky Portal Terrace": Rect2(15, -128, 113, 112),
+"Broken Archives": Rect2(-19, -128, 147, 111),
+"Crimsonwood": Rect2(-128, -128, 116, 256),
+"Skywater Lake": Rect2(12, 14, 116, 114),
+"Sunstone Bastion": Rect2(12, -128, 116, 256)
+})

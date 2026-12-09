@@ -13,6 +13,7 @@ var _movement := Vector3.ZERO
 @onready var visuals: MageVisuals = $Visuals
 @onready var vitals: Combatant = $Combatant
 @onready var mana: ManaPool = $ManaPool
+@onready var body_collision: CollisionShape3D = $BodyCollision
 
 func _ready():
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS)

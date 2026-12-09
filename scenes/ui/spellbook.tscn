@@ -58,7 +58,7 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BookButton"
-text = "Close  [B]"
+text = "Close"
 
 [node name="Rule" type="HSeparator" parent="Book/Pages"]
 layout_mode = 2

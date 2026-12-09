@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal training_travel_requested
 
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
 const Mage = preload("res://scenes/player/player.gd")
 const Slot = preload("res://scenes/ui/ability_slot.gd")
 const SlotScene = preload("res://scenes/ui/ability_slot.tscn")
@@ -32,6 +33,10 @@ const Aim = preload("res://scenes/spells/spell_aim.gd")
 @onready var training_button: Button = %TrainingButton
 
 var slots: Array[Slot] = []
+var _controls_by_location: PackedStringArray
+var _location_mode := -1
+var _last_obelisks := Vector2i(-1, -1)
+var _last_relics := Vector2i(-1, -1)
 
 func _ready():
 	root.resized.connect(_fit_hud)
@@ -39,6 +44,26 @@ func _ready():
 	dock.resized.connect(_fit_hud)
 	location_panel.resized.connect(_fit_hud)
 	book_button.pressed.connect(spellbook.toggle)
+	book_button.text = "Spellbook  [%s]" % InputLabels.for_action(&"spellbook")
+	var directions := [&"move_up", &"move_left", &"move_down", &"move_right"]
+	var movement := PackedStringArray()
+	var alternatives := PackedStringArray()
+	for action in directions:
+		var bindings := InputMap.action_get_events(action)
+		movement.append(InputLabels.for_action(action))
+		if bindings.size() > 1:
+			alternatives.append(InputLabels.for_event(bindings[1]))
+	var move_label := "/".join(movement)
+	if not alternatives.is_empty():
+		move_label += " or " + "/".join(alternatives)
+	var interact := InputLabels.for_action(&"interact")
+	var reset := InputLabels.for_action(&"reset_training")
+	var back := InputLabels.for_action(&"return_to_sanctum")
+	_controls_by_location = [
+		"%s: Move  ·  %s: Interact  ·  %s: Return" % [move_label, interact, back],
+		"%s: Reset drill  ·  %s: Return to sanctum" % [reset, back],
+		"%s: Reset drill  ·  %s: Return to exploration" % [reset, back],
+	]
 	training_button.pressed.connect(training_travel_requested.emit)
 	_fit_hud()
 
@@ -59,23 +84,33 @@ func bind_loadout(loadout: Loadout):
 	_fit_hud()
 
 func _refresh_slots(loadout: Loadout):
-	slots[0].configure(loadout.basic_attack, Loadout.BASIC_KEY)
+	slots[0].configure(loadout.basic_attack, InputLabels.for_action(Loadout.BASIC_ACTION))
 	for index in Loadout.ACTIONS.size():
 		slots[index + 1].configure(loadout.spell_at(index), loadout.key_for(index))
 
 func display(area: String, attuned: int, total_obelisks: int, player: Mage, caster: Caster, aim: Aim,
 	training_summary := "", return_to_entry := false):
 	status.text = area
-	if training_summary.is_empty():
+	var mode := 0 if training_summary.is_empty() else (2 if return_to_entry else 1)
+	var obelisk_counts := Vector2i(attuned, total_obelisks)
+	if mode == 0 and (_location_mode != mode or _last_obelisks != obelisk_counts):
 		obelisks.text = "Obelisks %d / %d" % [attuned, total_obelisks]
-		controls.text = "WASD / arrows: Move  ·  E: Interact  ·  R: Return"
-		training_button.text = "Spell Training"
-		training_button.tooltip_text = "Travel to the spell training court"
-	else:
+		_last_obelisks = obelisk_counts
+	elif mode != 0:
 		obelisks.text = training_summary
-		controls.text = "T: Reset drill  ·  R: Return to exploration" if return_to_entry else "T: Reset drill  ·  R: Return to sanctum"
-		training_button.text = "Return to Exploration" if return_to_entry else "Return to Sanctum"
-		training_button.tooltip_text = "Return to where you entered training" if return_to_entry else "Travel to the central sanctum"
+	if mode != _location_mode:
+		_location_mode = mode
+		controls.text = _controls_by_location[mode]
+		match mode:
+			0:
+				training_button.text = "Spell Training"
+				training_button.tooltip_text = "Travel to the spell training court"
+			1:
+				training_button.text = "Return to Sanctum"
+				training_button.tooltip_text = "Travel to the central sanctum"
+			2:
+				training_button.text = "Return to Exploration"
+				training_button.tooltip_text = "Return to where you entered training"
 	var active_effects := player.vitals.effects.labels()
 	if player.terrain_speed_multiplier() < 1.0:
 		active_effects.append("Wading")
@@ -95,7 +130,10 @@ func display(area: String, attuned: int, total_obelisks: int, player: Mage, cast
 
 func display_exploration(prompt: String, notice: String, found: int, total: int, in_training: bool):
 	relics.visible = not in_training and total > 0
-	relics.text = "Relics %d / %d" % [found, total]
+	var relic_counts := Vector2i(found, total)
+	if _last_relics != relic_counts:
+		relics.text = "Relics %d / %d" % [found, total]
+		_last_relics = relic_counts
 	interaction.visible = not in_training and not prompt.is_empty()
 	interaction.text = prompt
 	discovery.visible = not in_training and not notice.is_empty()

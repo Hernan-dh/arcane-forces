@@ -16,7 +16,7 @@ const EnvironmentImpact = preload("res://physics/environment_impact.gd")
 
 var _direction := Vector3.ZERO
 var _team := Combatant.Team.NEUTRAL
-var _excluded: Array[RID] = []
+var _ray := PhysicsRayQueryParameters3D.new()
 var _time_left := 0.0
 
 func _ready():
@@ -28,10 +28,11 @@ func launch(origin: Vector3, heading: Vector3, source: Combatant = null, check_c
 		return
 	_direction = heading.normalized()
 	_team = Combatant.Team.NEUTRAL
-	_excluded.clear()
+	_ray.exclude = []
 	if is_instance_valid(source):
 		_team = source.team
-		_excluded.append(source.body.get_rid())
+		_ray.exclude = [source.body.get_rid()]
+	_ray.hit_from_inside = true
 	_time_left = lifetime
 	global_position = origin
 	var up := Vector3.UP if absf(_direction.y) < 0.99 else Vector3.RIGHT
@@ -43,10 +44,11 @@ func launch(origin: Vector3, heading: Vector3, source: Combatant = null, check_c
 		var start := source.hit_center()
 		if cover_mask != 0 and not start.is_equal_approx(origin):
 			# A staff tip can reach past thin cover even while the caster is still behind it.
-			var clearance := PhysicsRayQueryParameters3D.create(start, origin, cover_mask, _excluded)
-			clearance.hit_from_inside = true
+			_ray.from = start
+			_ray.to = origin
+			_ray.collision_mask = cover_mask
 			var space := get_world_3d().direct_space_state
-			var hit := space.intersect_ray(clearance)
+			var hit := space.intersect_ray(_ray)
 			if not hit.is_empty():
 				_impact(hit, space)
 				return
@@ -56,10 +58,11 @@ func _physics_process(delta: float):
 	var step := minf(delta, _time_left)
 	var next := global_position + _direction * speed * step
 	# Sweep the entire step so fast bolts still hit thin walls and small bodies.
-	var ray := PhysicsRayQueryParameters3D.create(global_position, next, hit_mask, _excluded)
-	ray.hit_from_inside = true
+	_ray.from = global_position
+	_ray.to = next
+	_ray.collision_mask = hit_mask
 	var space := get_world_3d().direct_space_state
-	var hit := space.intersect_ray(ray)
+	var hit := space.intersect_ray(_ray)
 	if not hit.is_empty():
 		_impact(hit, space)
 		return

@@ -1,5 +1,7 @@
 extends RefCounted
 
+static var _leaf: ArrayMesh
+
 static func flagstone(chip: float) -> ArrayMesh:
 	var edge := PackedVector2Array([
 		Vector2(-0.5 + chip, -0.5), Vector2(0.5 - chip * 0.7, -0.5),
@@ -44,6 +46,8 @@ static func crystal() -> ArrayMesh:
 	return _ring_mesh(rings)
 
 static func leaf() -> ArrayMesh:
+	if _leaf != null:
+		return _leaf
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(-1)
@@ -57,7 +61,8 @@ static func leaf() -> ArrayMesh:
 	_triangle(surface, left, tip, crest)
 	_triangle(surface, crest, tip, right)
 	surface.generate_normals()
-	return surface.commit()
+	_leaf = surface.commit()
+	return _leaf
 
 static func batch(
 	parent: Node3D, title: String, mesh: Mesh, material: Material,

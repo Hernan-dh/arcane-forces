@@ -1,67 +1,98 @@
 extends Node3D
 ## The arena is permanent. TrainingCourt replaces only the encounter inside it.
 
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
+const Target = preload("res://scenes/training/practice_target.gd")
 const Meshes = preload("res://assets/ruins/stylized_meshes.gd")
 const Geometry = preload("res://assets/ruins/geometry.gd")
 const Stone = preload("res://assets/materials/stone_1.tres")
 const DarkStone = preload("res://assets/materials/stone_0.tres")
+const Encounter = preload("res://scenes/training/training_encounter.gd")
 const WarmStone = preload("res://assets/materials/stone_2.tres")
 const Gold = preload("res://assets/materials/gold.tres")
 const RuneShader = preload("res://assets/shaders/ritual_inlay.gdshader")
 
-const HALF_WIDTH := 9.5
-const FRONT := -8.0
-const REAR := 8.0
-const BRIDGE_START := -11.0
-const APRON_HALF_WIDTH := 3
-
-var floor_centers := PackedVector3Array()
+@export var court: Rect2i
+@export var apron: Rect2i
+@export_range(0, 12) var approach_length := 3
 
 @onready var terrain: StaticBody3D = $Terrain
 
 func _ready():
 	_build_floor()
-	_add_raised_stone(Vector3(-5.45, 0, 2.05), 1.45)
-	_add_cover(Vector3(-1.25, 0, 1.4), Vector3(1.34, 1.02, 0.68))
-	_add_cover(Vector3(1.24, 0, 3.21), Vector3(1.12, 1.02, 0.75))
-	_add_rune(Vector3(1.5, 0.016, -6.35))
-	_mark_track(Vector3(2.15, 0.013, -3.85), 4.8)
-	_mark_track(Vector3(2.29, 0.013, -1.65), 4.5)
-	_sign("SPELL TRAINING", Vector3(0, 4.38, -8.3), 31)
-	_sign("E / T   RESET DRILL", Vector3(1.62, 0.75, -6.4), 18)
-	_sign("FIXED TARGETS", Vector3(-4.8, 1.85, -6.15), 19)
-	_sign("MOVING TARGETS", Vector3(5.05, 1.85, -5.05), 19)
-	_sign("SHALLOW WATER", Vector3(5.4, 0.8, -0.36), 17)
-	_sign("MELEE SQUAD", Vector3(-5.65, 2.85, 3.1), 21)
-	_sign("RANGED SQUAD", Vector3(5.45, 2.85, 3.1), 21)
+	for marker: Marker3D in $Cover.get_children():
+		_add_cover(marker.position, marker.scale)
+
+func contains(world_point: Vector3, margin: float) -> bool:
+	var point := to_local(world_point)
+	return point.x >= court.position.x - 0.5 - margin and point.x <= court.end.x - 0.5 + margin \
+		and point.z >= court.position.y - margin and point.z <= court.end.y + margin
+
+func floor_cells(grid: Node3D) -> Dictionary[Vector2i, bool]:
+	var cells: Dictionary[Vector2i, bool] = {}
+	_project_cells(court, grid, cells)
+	_project_cells(apron, grid, cells)
+	return cells
+
+func approach_cells(grid: Node3D) -> Dictionary[Vector2i, bool]:
+	var cells: Dictionary[Vector2i, bool] = {}
+	_project_cells(Rect2i(apron.position - Vector2i(0, approach_length), Vector2i(apron.size.x, approach_length)),
+		grid, cells)
+	return cells
+
+func _project_cells(section: Rect2i, grid: Node3D, cells: Dictionary[Vector2i, bool]):
+	for x in range(section.position.x, section.end.x):
+		for z in range(section.position.y, section.end.y):
+			var point := grid.to_local(to_global(Vector3(x, 0, z + 0.5)))
+			cells[Vector2i(roundi(point.x), roundi(point.z))] = true
+
+func mark_stations(checkpoint_rune: Marker3D, entrance: Node3D, water: Node3D, encounter: Encounter):
+	var rune := to_local(checkpoint_rune.global_position)
+	_add_rune(rune + Vector3.UP * 0.016)
+	_sign("%s / %s   RESET DRILL" % [InputLabels.for_action(&"interact"), InputLabels.for_action(&"reset_training")],
+		rune + Vector3(0.12, 0.75, -0.05), 18)
+	_sign("SPELL TRAINING", to_local(entrance.global_position) + Vector3.UP * 4.38, 31)
+	_sign("SHALLOW WATER", to_local(water.global_position) + Vector3(0, 0.8, -2.11), 17)
+	_station_sign("FIXED TARGETS", encounter.targets.get_node_or_null("FixedCenter"), Vector3(0.04, 1.85, -1.27), 19)
+	_station_sign("MOVING TARGETS", encounter.targets.get_node_or_null("NearRunner"), Vector3(2.9, 1.85, -1.2), 19)
+	_station_sign("MELEE SQUAD", encounter.squads.get_node_or_null("Melee"), Vector3(-0.25, 2.85, -2), 21)
+	_station_sign("RANGED SQUAD", encounter.squads.get_node_or_null("Ranged"), Vector3(0.05, 2.85, -2.22), 21)
+	for child in encounter.targets.get_children():
+		var target := child as Target
+		if target != null and not target.travel.is_zero_approx():
+			var start := to_local(target.global_position)
+			var finish := to_local(encounter.targets.to_global(target.position + target.travel))
+			_mark_track(start + Vector3.UP * 0.013, finish - start)
+
+func _station_sign(title: String, anchor: Node3D, offset: Vector3, font_size: int):
+	if anchor != null:
+		_sign(title, to_local(anchor.global_position) + offset, font_size)
 
 func _build_floor():
 	var groups := [[], [], []]
-	for x in range(-9, 10):
-		for z in range(-8, 8):
-			var color_index := absi(x * 17 + z * 13) % groups.size()
-			if x == 0:
-				color_index = 2
-			var span := Vector3(0.97, 0.40, 0.97)
-			var center := Vector3(x, 0, z + 0.5)
-			floor_centers.append(center)
-			var stone := Transform3D(Basis.from_scale(span), center + Vector3.DOWN * 0.20)
-			groups[color_index].append(stone)
-	for x in range(-APRON_HALF_WIDTH, APRON_HALF_WIDTH + 1):
-		for z in range(int(BRIDGE_START), int(FRONT)):
-			var center := Vector3(x, 0, z + 0.5)
-			floor_centers.append(center)
-			var bridge_stone := Transform3D(Basis.from_scale(Vector3(0.97, 0.40, 0.97)), center + Vector3.DOWN * 0.20)
-			groups[1 + absi(x) % 2].append(bridge_stone)
+	_lay_paving(court, groups, false)
+	_lay_paving(apron, groups, true)
 	var paving := Meshes.flagstone(0.095)
 	for i in range(groups.size()):
 		var transforms: Array[Transform3D] = []
 		transforms.assign(groups[i])
 		Meshes.batch(self, "Paving%d" % i, paving, [DarkStone, Stone, WarmStone][i], transforms)
-	_box_collision(Vector3(0, -0.225, (FRONT + REAR) * 0.5), Vector3(HALF_WIDTH * 2.0, 0.44, REAR - FRONT))
-	_box_collision(Vector3(0, -0.225, (BRIDGE_START + FRONT) * 0.5),
-		Vector3(2.0 * APRON_HALF_WIDTH + 1.0, 0.44, FRONT - BRIDGE_START))
 	_add_crags()
+
+func _lay_paving(section: Rect2i, groups: Array, is_apron: bool):
+	if not section.has_area():
+		return
+	var center := Vector2(section.position) + Vector2(section.size) * 0.5
+	_box_collision(Vector3(center.x - 0.5, -0.225, center.y), Vector3(section.size.x, 0.44, section.size.y))
+	var base := Basis.from_scale(Vector3(0.97, 0.40, 0.97))
+	for x in range(section.position.x, section.end.x):
+		for z in range(section.position.y, section.end.y):
+			var color_index := absi(x * 17 + z * 13) % groups.size()
+			if is_apron:
+				color_index = 1 + absi(x) % 2
+			elif x == 0:
+				color_index = 2
+			groups[color_index].append(Transform3D(base, Vector3(x, -0.2, z + 0.5)))
 
 func _add_crags():
 	var silhouettes: Array[Transform3D] = []
@@ -72,27 +103,16 @@ func _add_crags():
 		var direction := -1.0 if edge % 2 == 0 else 1.0
 		for i in range(span):
 			var fraction := float(i) / (span - 1)
-			var point := Vector3(lerpf(-8.9, 8.9, fraction), 0, direction * 7.46)
+			var point := Vector3(lerpf(court.position.x + 0.1, court.end.x - 1.1, fraction), 0,
+				lerpf(court.position.y + 0.54, court.end.y - 0.54, (direction + 1.0) * 0.5))
 			if edge >= 2:
-				point = Vector3(direction * 8.86, 0, lerpf(-7.3, 7.3, fraction))
+				point = Vector3(lerpf(court.position.x + 0.14, court.end.x - 1.14, (direction + 1.0) * 0.5), 0,
+					lerpf(court.position.y + 0.7, court.end.y - 0.7, fraction))
 			var depth := rng.randf_range(1.7, 5.5)
 			var mass := Vector3(rng.randf_range(0.9, 1.7), depth, rng.randf_range(0.84, 1.44))
 			silhouettes.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(mass),
 				point + Vector3.DOWN * (0.25 + depth * 0.5)))
 	Meshes.batch(self, "Undercroft", Meshes.crag(321), DarkStone, silhouettes)
-
-func _add_raised_stone(base: Vector3, radius: float):
-	var point := base + Vector3.UP * 0.105
-	Geometry.cylinder(self, point, radius, 0.23, WarmStone, 16)
-	var points := PackedVector3Array()
-	for i in range(16):
-		var angle := TAU * i / 16.0
-		var radial := Vector3(cos(angle), 0.0, sin(angle))
-		points.append(radial * (radius + 0.28))
-		points.append(radial * radius + Vector3.UP * 0.22)
-	var bevel := ConvexPolygonShape3D.new()
-	bevel.points = points
-	_add_collision(bevel, base)
 
 func _add_cover(base: Vector3, size: Vector3):
 	var lower := Geometry.box(self, base + Vector3.UP * 0.25, Vector3(size.x, 0.5, size.z), DarkStone)
@@ -124,10 +144,10 @@ func _add_rune(point: Vector3):
 	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rune)
 
-func _mark_track(start: Vector3, length: float):
-	var marks := ceili(length / 0.37)
+func _mark_track(start: Vector3, travel: Vector3):
+	var marks := ceili(travel.length() / 0.37)
 	for i in range(marks + 1):
-		var point := start + Vector3.RIGHT * length * float(i) / marks
+		var point := start + travel * float(i) / marks
 		var width := 0.16 if i == 0 or i == marks else 0.09
 		Geometry.box(self, point, Vector3(width, 0.016, 0.045), Gold)
 

@@ -1,6 +1,7 @@
 extends Node3D
 ## Owns exploration progress, proximity interactions, and the authored site puzzles.
 
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
 const Mage = preload("res://scenes/player/player.gd")
 const UsePoint = preload("res://scenes/exploration/use_point.gd")
 const Passage = preload("res://scenes/exploration/passage_door.gd")
@@ -11,6 +12,7 @@ const Plate = preload("res://scenes/exploration/weight_plate.gd")
 const Navigation = preload("res://physics/terrain_navigation.gd")
 const Layers = preload("res://physics/layers.gd")
 const Counterweight = preload("res://assets/ruins/metal_reliquary.tscn")
+const Site = preload("res://scenes/environment/ruins_site.gd")
 
 const HOLLOW := &"hollow_latch"
 const ARCHIVE := &"archive_seal"
@@ -22,6 +24,8 @@ const RUNE_ORDER := [&"Moon", &"Sun", &"Star"]
 var collected := 0
 var notice := ""
 var prompt := ""
+var _last_use_prompt := ""
+var _interaction_label: String
 var _notice_left := 0.0
 var _hero: Mage
 var _flags: Dictionary[StringName, bool] = {}
@@ -40,6 +44,7 @@ var _weight: RigidBody3D
 @onready var _weight_spawn: Marker3D = $VeiledSanctuary/WeightSpawn
 
 func _ready():
+	_interaction_label = InputLabels.for_action(&"interact")
 	_load()
 	for node in find_children("*", "", true, false):
 		if node is Passage:
@@ -93,6 +98,13 @@ func gate_shapes() -> Array[CollisionShape3D]:
 		shapes.append(door.barrier)
 	return shapes
 
+func sites() -> Array[Site]:
+	var result: Array[Site] = []
+	for child in get_children():
+		if child is Site:
+			result.append(child)
+	return result
+
 func treasure_total() -> int:
 	return _chests.size()
 
@@ -110,8 +122,13 @@ func advance(delta: float, projectiles: Node3D, navigation: Navigation):
 	for trial in _trials:
 		trial.advance(_hero.vitals, delta, projectiles, navigation)
 	var point := _nearest_point()
-	prompt = "E · " + point.prompt if point != null else ""
-	if prompt.is_empty():
+	if point != null:
+		if point.prompt != _last_use_prompt:
+			_last_use_prompt = point.prompt
+			prompt = "%s · %s" % [_interaction_label, point.prompt]
+	else:
+		_last_use_prompt = ""
+		prompt = ""
 		for trial in _trials:
 			if trial.remaining > 0 and trial.global_position.distance_to(_hero.global_position) < 13.0:
 				prompt = "%s · %d remaining" % [trial.title, trial.remaining]

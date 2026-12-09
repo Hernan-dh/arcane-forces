@@ -14,10 +14,14 @@
 [ext_resource type="Script" path="res://physics/ledge_guard.gd" id="Ledges"]
 [ext_resource type="Script" path="res://physics/terrain_navigation.gd" id="Navigation"]
 
+[ext_resource type="Script" path="res://scenes/player/player_travel.gd" id="Travel"]
+[ext_resource type="Script" path="res://scenes/player/player_casting.gd" id="Casting"]
+
 [node name="ArcaneForces" type="Node3D"]
 script = ExtResource("1")
 
-[node name="FloatingSanctum" parent="." instance=ExtResource("2")]
+[node name="FloatingSanctum" parent="." node_paths=PackedStringArray("training_layout") instance=ExtResource("2")]
+training_layout = NodePath("../TrainingCourt/Layout")
 
 [node name="TrainingCourt" parent="." instance=ExtResource("Training")]
 position = Vector3(0, 0, 22.5)
@@ -56,3 +60,9 @@ position = Vector3(34.5, 0, 24)
 [node name="IsometricCamera" parent="." instance=ExtResource("5")]
 
 [node name="GameHUD" parent="." instance=ExtResource("7")]
+
+[node name="PlayerTravel" type="Node" parent="."]
+script = ExtResource("Travel")
+
+[node name="PlayerCasting" type="Node" parent="."]
+script = ExtResource("Casting")

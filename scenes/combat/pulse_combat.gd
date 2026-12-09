@@ -15,15 +15,15 @@ func advance(target: Combatant, delta: float, navigation: TerrainNavigation = nu
 	advance_group(self, target, delta, projectiles, navigation)
 
 func clear_pursuit():
-	for child in get_children():
-		var enemy := child as Enemy
+	for index in get_child_count():
+		var enemy := get_child(index) as Enemy
 		if enemy != null and not enemy.is_queued_for_deletion():
 			enemy.clear_pursuit()
 
 static func advance_group(group: Node3D, target: Combatant, delta: float, projectile_root: Node3D,
 		navigation: TerrainNavigation = null):
-	for child in group.get_children():
-		var enemy := child as Enemy
+	for index in group.get_child_count():
+		var enemy := group.get_child(index) as Enemy
 		if enemy == null or enemy.is_queued_for_deletion():
 			continue
 		enemy.advance(target, delta, projectile_root, navigation)

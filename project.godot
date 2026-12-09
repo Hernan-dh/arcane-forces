@@ -66,6 +66,18 @@ spellbook={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":66)]
 }
+interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":69)]
+}
+reset_training={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":84)]
+}
+return_to_sanctum={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":82)]
+}
 
 [layer_names]
 

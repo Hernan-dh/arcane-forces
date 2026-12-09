@@ -12,10 +12,10 @@ var encounter: Encounter
 
 func _ready():
 	reset_encounter()
+	layout.mark_stations(reset_rune, $Entrance, $WaterLane, encounter)
 
 func contains(world_point: Vector3, margin := 0.0) -> bool:
-	var point := to_local(world_point)
-	return absf(point.x) <= Layout.HALF_WIDTH + margin and point.z >= Layout.FRONT - margin and point.z <= Layout.REAR + margin
+	return layout.contains(world_point, margin)
 
 func near_reset_rune(world_point: Vector3) -> bool:
 	return reset_rune.global_position.distance_to(world_point) < 1.65

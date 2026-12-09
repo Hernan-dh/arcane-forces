@@ -3,8 +3,10 @@ extends RefCounted
 const Combatant = preload("res://scenes/combat/combatant.gd")
 
 static func combatant_of(collider: Object) -> Combatant:
-	if collider is PhysicsBody3D:
-		for child in collider.get_children():
+	var body := collider as PhysicsBody3D
+	if body != null:
+		for index in body.get_child_count():
+			var child := body.get_child(index)
 			if child is Combatant:
 				return child
 	return null

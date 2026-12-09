@@ -21,6 +21,8 @@ var _gates: Array[CollisionShape3D] = []
 var _probe := PhysicsShapeQueryParameters3D.new()
 var _sweep := PhysicsShapeQueryParameters3D.new()
 var _actor_sweep := PhysicsShapeQueryParameters3D.new()
+var _floor_ray := PhysicsRayQueryParameters3D.new()
+var _cover_ray := PhysicsRayQueryParameters3D.new()
 var _space: PhysicsDirectSpaceState3D
 var _refresh_left := 0.0
 var _built := false
@@ -75,6 +77,9 @@ func _build():
 			doors.append((gate.get_parent() as StaticBody3D).get_rid())
 	_probe.exclude = doors
 	_sweep.exclude = doors
+	_floor_ray.collision_mask = Layers.WORLD
+	_floor_ray.exclude = doors
+	_cover_ray.collision_mask = ROUTE_MASK
 	_graph.reserve_space(_tiles.size() * 4)
 	for tile: Vector2i in _tiles:
 		for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
@@ -95,9 +100,9 @@ func _build():
 
 func _add_point(cell: Vector2i):
 	var flat := to_global(Vector3(cell.x * GRID_STEP - GRID_OFFSET, 0, cell.y * GRID_STEP - GRID_OFFSET))
-	var ray := PhysicsRayQueryParameters3D.create(flat + Vector3.UP * 0.35, flat + Vector3.DOWN * 0.42,
-		Layers.WORLD, _probe.exclude)
-	var floor_hit := _space.intersect_ray(ray)
+	_floor_ray.from = flat + Vector3.UP * 0.35
+	_floor_ray.to = flat + Vector3.DOWN * 0.42
+	var floor_hit := _space.intersect_ray(_floor_ray)
 	if floor_hit.is_empty() or (floor_hit.normal as Vector3).y < 0.64:
 		return
 	var point: Vector3 = floor_hit.position
@@ -146,8 +151,9 @@ func _same_side_of_cover(goal: Vector3, candidate: Vector3) -> bool:
 	var height := Vector3.UP * 0.53
 	if goal.distance_squared_to(candidate) < 0.0025:
 		return true
-	var ray := PhysicsRayQueryParameters3D.create(goal + height, candidate + height, ROUTE_MASK)
-	return _space.intersect_ray(ray).is_empty()
+	_cover_ray.from = goal + height
+	_cover_ray.to = candidate + height
+	return _space.intersect_ray(_cover_ray).is_empty()
 
 func _nearest_cell(local_point: Vector3) -> Vector2i:
 	return Vector2i(roundi((local_point.x + GRID_OFFSET) / GRID_STEP),

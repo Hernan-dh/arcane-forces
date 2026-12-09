@@ -24,6 +24,7 @@ var _visuals: Node3D
 var _attachments: CastingAttachments
 var _cooldowns: Dictionary[StringName, float] = {}
 var _locked_aim: Aim
+var _expired_cooldowns: Array[StringName] = []
 var _windup_left := 0.0
 var _channel_elapsed := 0.0
 var _next_tick := 0.0
@@ -98,21 +99,25 @@ func try_cast(spell: Spell, aim: Aim) -> State:
 	if state != State.READY:
 		return state
 	active = spell
-	_locked_aim = aim
+	_locked_aim = Aim.new()
+	_locked_aim.copy_from(aim)
 	_windup_left = maxf(0.0, spell.cast_time)
-	cast_started.emit(spell, aim)
+	cast_started.emit(spell, _locked_aim)
 	if _windup_left == 0.0:
 		_release()
 	_update_marker()
 	return State.READY
 
 func advance(delta: float):
-	for id in _cooldowns.keys():
+	for id in _cooldowns:
 		var remaining := _cooldowns[id] - delta
 		if remaining <= 0.0:
-			_cooldowns.erase(id)
+			_expired_cooldowns.append(id)
 		else:
 			_cooldowns[id] = remaining
+	for id in _expired_cooldowns:
+		_cooldowns.erase(id)
+	_expired_cooldowns.clear()
 	if active == null:
 		return
 

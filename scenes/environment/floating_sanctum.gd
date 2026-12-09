@@ -1,16 +1,22 @@
 extends Node3D
 
-const Geometry = preload("res://assets/ruins/geometry.gd")
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
+const TrainingLayout = preload("res://scenes/training/training_layout.gd")
+const Site = preload("res://scenes/environment/ruins_site.gd")
+const LedgeGuard = preload("res://physics/ledge_guard.gd")
 const Layout = preload("res://scenes/environment/ruins_layout.gd")
 const SanctumArt = preload("res://scenes/environment/sanctum_art.gd")
 const Exploration = preload("res://scenes/exploration/exploration.gd")
 const Maple = preload("res://assets/ruins/red_tree.gd")
-const LOWER_STONE = preload("res://assets/materials/stone_0.tres")
-const UPPER_STONE = preload("res://assets/materials/stone_2.tres")
 const VIOLET = preload("res://assets/materials/crystal_violet.tres")
 const CRYSTAL_MESH = preload("res://assets/ruins/crystal.tres")
 
-var tiles: Dictionary[Vector2i, bool] = {}
+@export var layout: Layout
+@export var training_layout: TrainingLayout
+
+var tiles: Dictionary[Vector2i, int] = {}
+var _sites: Array[Site] = []
+var _attune_hint: String
 var crystal: Node3D
 var attuned_count := 0
 var crystal_time := 0.0
@@ -23,18 +29,27 @@ var crystal_time := 0.0
 @onready var exploration: Exploration = $Exploration
 
 func _ready():
-	tiles = Layout.generate()
-	gate.position = Layout.GATE
-	_build_altar()
+	_sites = exploration.sites()
+	_sites.append(art.portal)
+	var occupied: Dictionary[Vector2i, bool] = {}
+	var approach: Dictionary[Vector2i, bool] = {}
+	if training_layout != null:
+		occupied = training_layout.floor_cells(self)
+		approach = training_layout.approach_cells(self)
+	tiles = layout.generate(self, _sites, occupied, approach)
+	_attune_hint = "Crimsonwood · %s to attune the obelisks" % InputLabels.for_action(&"interact")
+	_build_altar($Altar)
 	_build_floor_collision()
-	_add_walkable_platform(Vector3.ZERO, 2.35, 0.14, 0.22)
-	_add_walkable_platform(Vector3(0, 0.14, 0), 1.9, 0.07, 0.15)
-	_add_walkable_platform(Layout.PORTAL, 1.7, 0.12, 0.2)
-	_add_crystal_collision(Vector3(0, 1.35, 0), 0.34, 1.8)
-	_add_crystal_collision(Layout.PORTAL + Vector3.UP * 1.5, 0.4, 2.6)
-	Geometry.cylinder(self, Layout.PORTAL + Vector3.UP * 0.06, 1.7, 0.12, LOWER_STONE, 24)
-	_add_shard(self, Layout.PORTAL + Vector3.UP * 1.5, Vector3(1, 2.6, 1))
-	art.build(tiles)
+	art.build(tiles, _sites)
+
+func walkable_cells(grid: LedgeGuard) -> Dictionary[Vector2i, bool]:
+	# Outline the joined footprint so the seam between the court and its approaches stays open.
+	var cells: Dictionary[Vector2i, bool] = {}
+	for tile in tiles:
+		cells[grid.cell_at(to_global(Vector3(tile.x, 0, tile.y)))] = true
+	if training_layout != null:
+		cells.merge(training_layout.floor_cells(grid))
+	return cells
 
 func _process(delta: float):
 	crystal_time += delta
@@ -47,14 +62,11 @@ func track_player(target: Node3D):
 		if maple != null:
 			maple.track_player(target)
 
-func _build_altar():
-	# Concentric ritual dais inlaid with glowing lines.
-	Geometry.cylinder(self, Vector3(0, 0.05, 0), 2.35, 0.18, LOWER_STONE, 32)
-	Geometry.cylinder(self, Vector3(0, 0.15, 0), 1.9, 0.12, UPPER_STONE, 32)
+func _build_altar(altar: Node3D):
 	crystal = Node3D.new()
 	crystal.name = "AltarCrystal"
 	crystal.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(crystal)
+	altar.add_child(crystal)
 	crystal.position = Vector3(0, 1.55, 0)
 	_add_shard(crystal, Vector3(0, 0.13, 0), Vector3(1.04, 2.55, 1.04))
 	for i in range(5):
@@ -97,29 +109,11 @@ func _build_floor_collision():
 		var center := Vector3(start.x + (width - 1) * 0.5, -0.23, start.y + (depth - 1) * 0.5)
 		_add_terrain_shape(shape, center)
 
-func _has_full_row(cells: Dictionary[Vector2i, bool], start: Vector2i, width: int) -> bool:
+func _has_full_row(cells: Dictionary[Vector2i, int], start: Vector2i, width: int) -> bool:
 	for x in range(width):
 		if not cells.has(start + Vector2i(x, 0)):
 			return false
 	return true
-
-func _add_walkable_platform(base: Vector3, radius: float, rise: float, bevel: float):
-	# Bevel the low steps so an actor can walk up without a step-up teleport.
-	var points := PackedVector3Array()
-	for segment in range(32):
-		var angle := TAU * segment / 32
-		var radial := Vector3(cos(angle), 0, sin(angle))
-		points.append(radial * (radius + bevel))
-		points.append(radial * radius + Vector3.UP * rise)
-	var shape := ConvexPolygonShape3D.new()
-	shape.points = points
-	_add_terrain_shape(shape, base)
-
-func _add_crystal_collision(center: Vector3, radius: float, height: float):
-	var shape := CylinderShape3D.new()
-	shape.radius = radius
-	shape.height = height
-	_add_terrain_shape(shape, center)
 
 func _add_terrain_shape(shape: Shape3D, center: Vector3):
 	var collider := CollisionShape3D.new()
@@ -140,23 +134,9 @@ func obelisk_count() -> int:
 	return obelisks.get_child_count()
 
 func area_name(world_point: Vector3) -> String:
+	for site in _sites:
+		if world_point.distance_squared_to(site.global_position) < site.area_radius_squared:
+			return site.area_title
 	var point := to_local(world_point)
-	if point.distance_squared_to(Layout.HOLLOW) < 16.0:
-		return "Root Chapel · Maple Hollow"
-	if point.distance_squared_to(Layout.VAULT) < 20.0:
-		return "Hidden ruin · Relic Court"
-	if point.distance_squared_to(Layout.VEIL) < 24.0:
-		return "Veiled Sanctuary"
-	if point.distance_squared_to(Layout.PORTAL) < 6.25:
-		return "Sky portal reached"
-	if point.x > 15.0 and point.z < -16.0:
-		return "Sky Portal Terrace"
-	if point.z < -17.0 and point.x > -19.0:
-		return "Broken Archives"
-	if point.x < -12.0:
-		return "Crimsonwood · E to attune the obelisks" if attuned_count < obelisk_count() else "Crimsonwood"
-	if point.x > 12.0 and point.z > 14.0:
-		return "Skywater Lake"
-	if point.x > 12.0:
-		return "Sunstone Bastion"
-	return "Central Sanctum"
+	var region := layout.region_at(Vector2(point.x, point.z))
+	return _attune_hint if region == "Crimsonwood" and attuned_count < obelisk_count() else region

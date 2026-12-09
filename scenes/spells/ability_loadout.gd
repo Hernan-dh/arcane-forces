@@ -4,10 +4,9 @@ extends Node
 signal changed
 
 const Spell = preload("res://scenes/spells/spell_definition.gd")
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
 const BASIC_ACTION := &"basic_attack"
-const BASIC_KEY := "LMB"
 const ACTIONS := [&"ability_slot_1", &"ability_slot_2", &"ability_slot_3", &"ability_slot_4", &"ability_slot_5"]
-const KEYS := ["1", "SPACE", "Q", "F", "C"]
 
 @export var basic_attack: Spell
 @export var library: Array[Spell] = []
@@ -40,7 +39,8 @@ func slot_for(spell: Spell) -> int:
 
 func key_for(index: int) -> String:
 	var spell := spell_at(index)
-	return "HOLD " + KEYS[index] if spell != null and spell.is_channeled() else KEYS[index]
+	var key := InputLabels.for_action(ACTIONS[index]).to_upper()
+	return "HOLD " + key if spell != null and spell.is_channeled() else key
 
 func assign(index: int, id: StringName) -> bool:
 	if index < 0 or index >= _slots.size():

@@ -1,5 +1,6 @@
 extends PanelContainer
 
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
 const Caster = preload("res://scenes/spells/spell_caster.gd")
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 const Aim = preload("res://scenes/spells/spell_aim.gd")
@@ -25,7 +26,7 @@ func configure(definition: Spell, key: String):
 	icon.set_spell(spell)
 	recharge.value = 0.0
 	if spell == null:
-		cost_label.text = "B to assign"
+		cost_label.text = "%s to assign" % InputLabels.for_action(&"spellbook")
 		state_label.text = ""
 	elif spell.mana_cost == 0:
 		cost_label.text = "No mana cost"

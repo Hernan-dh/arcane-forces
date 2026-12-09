@@ -2,6 +2,7 @@ extends Control
 
 signal opened
 
+const InputLabels = preload("res://scenes/ui/input_labels.gd")
 const Loadout = preload("res://scenes/spells/ability_loadout.gd")
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 const AbilityIcon = preload("res://scenes/ui/ability_icon.gd")
@@ -33,6 +34,7 @@ func _ready():
 	resized.connect(_fit)
 	get_window().size_changed.connect(_fit)
 	close_button.pressed.connect(close)
+	close_button.text = "Close  [%s]" % InputLabels.for_action(&"spellbook")
 
 func bind_loadout(loadout: Loadout):
 	_loadout = loadout
@@ -155,7 +157,7 @@ func _build_slot(index: int):
 	data.key = _key_label(row)
 	data.clear = _button("×")
 	data.clear.name = "Clear%d" % (index + 1)
-	data.clear.tooltip_text = "Clear %s slot" % Loadout.KEYS[index]
+	data.clear.tooltip_text = "Clear %s slot" % InputLabels.for_action(Loadout.ACTIONS[index])
 	data.clear.custom_minimum_size.x = 35.0
 	line.add_child(data.clear)
 	data.button.pressed.connect(_assign.bind(index))
@@ -176,7 +178,7 @@ func _build_basic_attack():
 	row.add_child(labels)
 	labels.add_child(_label("Fixed basic attack", &"Small"))
 	labels.add_child(_label(spell.display_name, &"SpellTitle"))
-	_key_label(row).text = Loadout.BASIC_KEY
+	_key_label(row).text = InputLabels.for_action(Loadout.BASIC_ACTION)
 
 func _select(spell: Spell):
 	_selected = spell
@@ -192,20 +194,20 @@ func _assign(index: int):
 	var current := _loadout.spell_at(index)
 	var previous := _loadout.slot_for(_selected)
 	if _loadout.assign(index, _selected.id):
-		feedback.text = "%s assigned to %s." % [_selected.display_name, Loadout.KEYS[index]]
+		feedback.text = "%s assigned to %s." % [_selected.display_name, InputLabels.for_action(Loadout.ACTIONS[index])]
 		if previous != -1 and current != null:
 			feedback.text = "%s and %s swapped slots." % [_selected.display_name, current.display_name]
 	elif current == _selected:
-		feedback.text = "%s is already assigned to %s." % [_selected.display_name, Loadout.KEYS[index]]
+		feedback.text = "%s is already assigned to %s." % [_selected.display_name, InputLabels.for_action(Loadout.ACTIONS[index])]
 
 func _clear(index: int):
 	if _loadout.assign(index, &""):
-		feedback.text = "%s slot cleared." % Loadout.KEYS[index]
+		feedback.text = "%s slot cleared." % InputLabels.for_action(Loadout.ACTIONS[index])
 
 func _refresh():
 	for spell in _loadout.available_spells():
 		var position := _loadout.slot_for(spell)
-		_equipped[spell.id].text = Loadout.KEYS[position] if position >= 0 else ""
+		_equipped[spell.id].text = InputLabels.for_action(Loadout.ACTIONS[position]) if position >= 0 else ""
 		_cards[spell.id].set_pressed_no_signal(spell == _selected)
 	for index in _rows.size():
 		var slot := _rows[index]

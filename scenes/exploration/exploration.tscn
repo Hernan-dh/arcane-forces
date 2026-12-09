@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://assets/ruins/red_tree.tscn" id="Tree"]
 [ext_resource type="PackedScene" path="res://assets/ruins/reactive_fern.tscn" id="Fern"]
 
+[ext_resource type="Script" path="res://scenes/environment/ruins_site.gd" id="Site"]
+
 [sub_resource type="CylinderShape3D" id="PlateVolume"]
 height = 0.45
 radius = 0.74
@@ -24,19 +26,30 @@ radius = 0.74
 script = ExtResource("World")
 
 [node name="RootChapel" type="Node3D" parent="."]
+position = Vector3(-44, 0, -11)
+script = ExtResource("Site")
+area_title = "Root Chapel · Maple Hollow"
+area_radius_squared = 16.0
+shelf_radii = Vector2(5.5, 5.7)
+paved_radius = 3.5
+inlay_size = 3.6
+inlay_color = Color(0.4705882, 0.8666667, 0.8156863, 1)
+light_color = Color(0.3490196, 0.8392157, 0.8274510, 1)
+light_energy = 1.7
+light_range = 5.1
 
 [node name="MossDoor" instance=ExtResource("Door") parent="RootChapel"]
-position = Vector3(-39, 0, -7)
+position = Vector3(5, 0, 4)
 rotation = Vector3(0, 0.75, 0)
 requirement = &"hollow_latch"
 width = 5.55
 covered_in_moss = true
 
 [node name="Latch" instance=ExtResource("Console") parent="RootChapel"]
-position = Vector3(-37.6, 0, -5.1)
+position = Vector3(6.4, 0, 5.9)
 
 [node name="HollowWatch" type="Node3D" parent="RootChapel"]
-position = Vector3(-44.25, 0, -10.35)
+position = Vector3(-0.25, 0, 0.65)
 script = ExtResource("Trial")
 id = &"hollow_watch"
 title = "Hollow Watch"
@@ -54,7 +67,7 @@ position = Vector3(2, 0, -0.63)
 [node name="Enemies" type="Node3D" parent="RootChapel/HollowWatch"]
 
 [node name="HeartwoodChest" instance=ExtResource("Chest") parent="RootChapel"]
-position = Vector3(-45.6, 0, -13.75)
+position = Vector3(-1.6, 0, -2.75)
 rotation = Vector3(0, 0.18, 0)
 id = &"heartwood_cache"
 requirement = &"hollow_watch"
@@ -63,53 +76,64 @@ health_bonus = 1
 mana_bonus = 0
 
 [node name="ChapelArch" instance=ExtResource("Arch") parent="RootChapel"]
-position = Vector3(-44, 0, -14.6)
+position = Vector3(0, 0, -3.6)
 rotation = Vector3(0, 0.14, 0)
 
 [node name="AbandonedWall" instance=ExtResource("Wall") parent="RootChapel"]
-position = Vector3(-46.5, 0, -13.85)
+position = Vector3(-2.5, 0, -2.85)
 rotation = Vector3(0, 0.71, 0)
 courses = PackedInt32Array(2, 3, 2, 1)
 weather_seed = 901
 
 [node name="ChapelFern" instance=ExtResource("Fern") parent="RootChapel"]
-position = Vector3(-46.55, 0, -13)
+position = Vector3(-2.55, 0, -2)
 
 [node name="WornOffering" instance=ExtResource("Crystals") parent="RootChapel"]
-position = Vector3(-42.15, 0, -13.18)
+position = Vector3(1.85, 0, -2.18)
 rotation = Vector3(0, 0.51, 0)
 
 [node name="ArchiveVault" type="Node3D" parent="."]
+position = Vector3(10, 0, -44)
+script = ExtResource("Site")
+area_title = "Hidden ruin · Relic Court"
+area_radius_squared = 20.0
+shelf_radii = Vector2(6.6, 5.4)
+paved_radius = 4.2
+inlay_size = 5.0
+inlay_color = Color(0.9568627, 0.6666667, 0.3921569, 1)
+light_color = Color(1.0000000, 0.6313725, 0.2980392, 1)
+light_energy = 1.65
+light_range = 5.1
 
 [node name="VaultDoor" instance=ExtResource("Door") parent="ArchiveVault"]
-position = Vector3(6.9, 0, -38.5)
+position = Vector3(-3.1, 0, 5.5)
 requirement = &"archive_seal"
 width = 4.87
 covered_in_moss = false
 
 [node name="Inscription" instance=ExtResource("Console") parent="ArchiveVault"]
-position = Vector3(4.9, 0, -30.1)
+position = Vector3(-5.1, 0, 13.9)
 glyph = "INSCRIPTION"
 
 [node name="Runes" type="Node3D" parent="ArchiveVault"]
 
 [node name="Moon" instance=ExtResource("Console") parent="ArchiveVault/Runes"]
-position = Vector3(5.1, 0, -32)
+position = Vector3(-4.9, 0, 12)
 glyph = "Moon"
 accent = Color(0.51, 0.74, 0.97, 1)
 
 [node name="Sun" instance=ExtResource("Console") parent="ArchiveVault/Runes"]
-position = Vector3(8.55, 0, -35.4)
+position = Vector3(-1.45, 0, 8.6)
 glyph = "Sun"
 accent = Color(1, 0.69, 0.31, 1)
 
 [node name="Star" instance=ExtResource("Console") parent="ArchiveVault/Runes"]
-position = Vector3(4, 0, -36.1)
+position = Vector3(-6, 0, 7.9)
 glyph = "Star"
 accent = Color(0.79, 0.59, 0.98, 1)
 
 [node name="ArchiveCache" instance=ExtResource("Chest") parent="ArchiveVault"]
-position = Vector3(11.15, 0, -43.55)
+position = Vector3(1.15, 0, 0.45)
 rotation = Vector3(0, 0.25, 0)
 id = &"librarian_cache"
 requirement = &"archive_seal"
@@ -118,33 +142,45 @@ health_bonus = 0
 mana_bonus = 20
 
 [node name="VaultSill" instance=ExtResource("Wall") parent="ArchiveVault"]
-position = Vector3(6.95, 0, -44.8)
+position = Vector3(-3.05, 0, -0.8)
 rotation = Vector3(0, 1.34, 0)
 courses = PackedInt32Array(1, 2, 1)
 weather_seed = 55
 
 [node name="VaultFern" instance=ExtResource("Fern") parent="ArchiveVault"]
-position = Vector3(10.1, 0, -45.3)
+position = Vector3(0.1, 0, -1.3)
 rotation = Vector3(0, 0.25, 0)
 
 [node name="VeiledSanctuary" type="Node3D" parent="."]
+position = Vector3(35, 0, 44)
+script = ExtResource("Site")
+area_title = "Veiled Sanctuary"
+area_radius_squared = 24.0
+shelf_radii = Vector2(6.1, 5.4)
+paved_radius = 4.9
+inlay_size = 5.1
+inlay_color = Color(0.4470588, 0.8588235, 0.8156863, 1)
+light_color = Color(0.3764706, 0.8431373, 0.8549020, 1)
+light_energy = 2.0
+light_range = 5.6
+light_offset = Vector3(0, 1.8, 1.45)
 
 [node name="SluiceDoor" instance=ExtResource("Door") parent="VeiledSanctuary"]
-position = Vector3(32.5, 0, 38)
+position = Vector3(-2.5, 0, -6)
 requirement = &"lake_weight"
 width = 4.65
 covered_in_moss = true
 
 [node name="CounterweightRecall" instance=ExtResource("Console") parent="VeiledSanctuary"]
-position = Vector3(26.2, 0, 34.45)
+position = Vector3(-8.8, 0, -9.55)
 glyph = "SLUICE"
 accent = Color(0.42, 0.82, 0.8, 1)
 
 [node name="WeightSpawn" type="Marker3D" parent="VeiledSanctuary"]
-position = Vector3(28.12, 0.42, 33.45)
+position = Vector3(-6.88, 0.42, -10.55)
 
 [node name="WeightPlate" type="Area3D" parent="VeiledSanctuary"]
-position = Vector3(30.6, 0, 33.45)
+position = Vector3(-4.4, 0, -10.55)
 collision_layer = 0
 collision_mask = 8
 monitorable = false
@@ -155,7 +191,7 @@ position = Vector3(0, 0.22, 0)
 shape = SubResource("PlateVolume")
 
 [node name="VeilChest" instance=ExtResource("Chest") parent="VeiledSanctuary"]
-position = Vector3(35, 0, 46.25)
+position = Vector3(0, 0, 2.25)
 rotation = Vector3(0, 3.14, 0)
 id = &"veil_cache"
 requirement = &"lake_weight"
@@ -164,45 +200,45 @@ health_bonus = 1
 mana_bonus = 0
 
 [node name="ShrineArch" instance=ExtResource("Arch") parent="VeiledSanctuary"]
-position = Vector3(34.9, 0, 47)
+position = Vector3(-0.1, 0, 3)
 rotation = Vector3(0, 0.08, 0)
 
 [node name="ThresholdArch" instance=ExtResource("Arch") parent="VeiledSanctuary"]
-position = Vector3(34, 0, 41.9)
+position = Vector3(-1, 0, -2.1)
 rotation = Vector3(0, 0.07, 0)
 
 [node name="LeftCenser" instance=ExtResource("Pillar") parent="VeiledSanctuary"]
-position = Vector3(32, 0, 45.51)
+position = Vector3(-3, 0, 1.51)
 rotation = Vector3(0, 0.26, 0)
 
 [node name="RightCenser" instance=ExtResource("Pillar") parent="VeiledSanctuary"]
-position = Vector3(38.25, 0, 45.2)
+position = Vector3(3.25, 0, 1.2)
 rotation = Vector3(0, 0.33, 0)
 
 [node name="SeasideRuin" instance=ExtResource("Wall") parent="VeiledSanctuary"]
-position = Vector3(37.9, 0, 46.65)
+position = Vector3(2.9, 0, 2.65)
 rotation = Vector3(0, 1.36, 0)
 courses = PackedInt32Array(2, 3, 2, 1)
 weather_seed = 733
 
 [node name="TreeVeil" instance=ExtResource("Tree") parent="VeiledSanctuary"]
-position = Vector3(31.04, 0, 44.3)
+position = Vector3(-3.96, 0, 0.3)
 rotation = Vector3(0, 0.88, 0)
 seed_value = 8133
 
 [node name="VeilCrystal1" instance=ExtResource("Crystals") parent="VeiledSanctuary"]
-position = Vector3(33.1, 0, 46.75)
+position = Vector3(-1.9, 0, 2.75)
 rotation = Vector3(0, 0.45, 0)
 
 [node name="VeilCrystal2" instance=ExtResource("Crystals") parent="VeiledSanctuary"]
-position = Vector3(37.13, 0, 46.32)
+position = Vector3(2.13, 0, 2.32)
 rotation = Vector3(0, 1.8, 0)
 
 [node name="VeilFern1" instance=ExtResource("Fern") parent="VeiledSanctuary"]
-position = Vector3(36.1, 0, 43.2)
+position = Vector3(1.1, 0, -0.8)
 
 [node name="VeilFern2" instance=ExtResource("Fern") parent="VeiledSanctuary"]
-position = Vector3(32, 0, 42.73)
+position = Vector3(-3, 0, -1.27)
 rotation = Vector3(0, 0.7, 0)
 
 [node name="BastionReliquary" type="Node3D" parent="."]

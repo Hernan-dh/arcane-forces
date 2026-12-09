@@ -5,6 +5,8 @@ const CanopyShader = preload("res://assets/shaders/maple_canopy.gdshader")
 const BARK := [Color("#352332"), Color("#56303a"), Color("#754338")]
 const LEAVES := [Color("#531a36"), Color("#861c39"), Color("#bf3439"), Color("#e45535")]
 
+static var _bark_materials: Dictionary[Color, StandardMaterial3D] = {}
+
 @export var seed_value := 44
 
 var player: Node3D
@@ -81,9 +83,12 @@ func _branch(start: Vector3, end: Vector3, root_radius: float, tip_radius: float
 	mesh.height = difference.length()
 	mesh.radial_segments = 6
 	mesh.rings = 0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.98
+	var material: StandardMaterial3D = _bark_materials.get(color)
+	if material == null:
+		material = StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = 0.98
+		_bark_materials[color] = material
 	var branch := MeshInstance3D.new()
 	branch.mesh = mesh
 	branch.material_override = material

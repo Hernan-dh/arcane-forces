@@ -12,8 +12,8 @@ enum Form { CONSTRUCT, SHADE, THORN_BEAST, DRONE }
 
 @export var form := Form.CONSTRUCT
 
-var _bevel := Meshes.flagstone(0.14)
-var _facet := Meshes.crag(48)
+static var _bevel := Meshes.flagstone(0.14)
+static var _facet := Meshes.crag(48)
 var _limbs: Array[Node3D] = []
 var _ornaments: Array[Node3D] = []
 var _head: Node3D
