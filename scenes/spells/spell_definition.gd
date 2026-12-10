@@ -5,12 +5,14 @@ const Effect = preload("res://scenes/spells/spell_effect.gd")
 
 enum AimMode { TARGETED, DIRECTIONAL, AREA, SELF }
 enum TargetTeam { ENEMY, ALLY, ANY }
+enum IconStyle { AUTO, LIGHTNING }
 
 @export var id: StringName
 @export var display_name: String
 @export var school: StringName = &"Arcane"
 @export_multiline var description: String
 @export var accent := Color("#9cdcf6")
+@export var icon_style := IconStyle.AUTO
 @export var aim_mode := AimMode.SELF
 @export var aim_at_cursor_point := false
 @export var target_team := TargetTeam.ENEMY

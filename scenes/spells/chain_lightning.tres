@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/chain_lightning_effect.gd" id="Payload"]
+
+[sub_resource type="Resource" id="ChainPayload"]
+script = ExtResource("Payload")
+
+[resource]
+script = ExtResource("Definition")
+id = &"chain_lightning"
+display_name = "Chain Lightning"
+school = &"Elemental"
+description = "Strike the enemy under the cursor for 3 damage. Lightning can jump to two nearby enemies for 2 and 1 damage."
+accent = Color(0.59, 0.39, 1, 1)
+icon_style = 1
+aim_mode = 0
+mana_cost = 25
+cooldown = 2.3
+cast_time = 0.25
+reach = 9.0
+effects = Array[ExtResource("Effect")]([SubResource("ChainPayload")])
