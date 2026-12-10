@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://scenes/spells/aether_storm.tres" id="AetherStorm"]
 [ext_resource type="Resource" path="res://scenes/spells/chain_lightning.tres" id="ChainLightning"]
 
+[ext_resource type="Resource" path="res://scenes/spells/arcane_singularity.tres" id="Singularity"]
+
 [node name="PulseCombat" type="Node3D"]
 script = ExtResource("1")
 
@@ -21,7 +23,7 @@ script = ExtResource("Caster")
 [node name="AbilityLoadout" type="Node" parent="."]
 script = ExtResource("Loadout")
 basic_attack = ExtResource("ArcaneShot")
-library = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm"), ExtResource("ChainLightning")])
+library = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm"), ExtResource("ChainLightning"), ExtResource("Singularity")])
 default_slots = PackedStringArray("frost_bolt", "pulse", "mend", "rune_lance", "aether_storm")
 
 [node name="Projectiles" type="Node3D" parent="."]

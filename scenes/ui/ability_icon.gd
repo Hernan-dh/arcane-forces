@@ -2,7 +2,7 @@ extends Control
 
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 
-enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET, EMPTY, LIGHTNING }
+enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET, EMPTY, LIGHTNING, SINGULARITY }
 
 @export var glyph := Glyph.FROST
 @export var ink := Color("#8ddff5")
@@ -17,6 +17,8 @@ func _glyph_for(spell: Spell) -> Glyph:
 		return Glyph.EMPTY
 	if spell.icon_style == Spell.IconStyle.LIGHTNING:
 		return Glyph.LIGHTNING
+	if spell.icon_style == Spell.IconStyle.SINGULARITY:
+		return Glyph.SINGULARITY
 	if spell.is_channeled():
 		return Glyph.CHANNEL
 	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
@@ -78,6 +80,15 @@ func _draw():
 			draw_colored_polygon(bolt, ink.lightened(0.62))
 			bolt.append(bolt[0])
 			draw_polyline(bolt, ink, 1.2, true)
+		Glyph.SINGULARITY:
+			var spiral := PackedVector2Array()
+			for index in 65:
+				var angle := float(index) * TAU * 2.1 / 64.0
+				var radius := 2.0 + float(index) * 0.14
+				spiral.append(center + Vector2(cos(angle), sin(angle)) * radius)
+			draw_polyline(spiral, ink, 1.7, true)
+			draw_circle(center, 3.3, Color("#140b24"))
+			draw_arc(center, 3.8, 0, TAU, 20, ink.lightened(0.6), 1.3, true)
 		Glyph.EMPTY:
 			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), ink, 1.25, true)
 			draw_line(center + Vector2(0, -6), center + Vector2(0, 6), ink, 1.25, true)

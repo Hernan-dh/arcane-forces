@@ -1,0 +1,25 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/singularity_effect.gd" id="Payload"]
+
+[sub_resource type="Resource" id="Gravity"]
+script = ExtResource("Payload")
+
+[resource]
+script = ExtResource("Definition")
+id = &"arcane_singularity"
+display_name = "Arcane Singularity"
+school = &"Arcane"
+description = "Create a gravity well for 3 seconds. Pull nearby enemies and loose objects inward, then collapse for 3 damage."
+accent = Color(0.70, 0.32, 1.0, 1)
+icon_style = 2
+aim_mode = 2
+area_at_cursor = true
+reach = 9.0
+radius = 4.0
+mana_cost = 35
+cooldown = 7.0
+cast_time = 0.5
+effects = Array[ExtResource("Effect")]([SubResource("Gravity")])

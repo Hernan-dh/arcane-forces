@@ -5,7 +5,7 @@ const Effect = preload("res://scenes/spells/spell_effect.gd")
 
 enum AimMode { TARGETED, DIRECTIONAL, AREA, SELF }
 enum TargetTeam { ENEMY, ALLY, ANY }
-enum IconStyle { AUTO, LIGHTNING }
+enum IconStyle { AUTO, LIGHTNING, SINGULARITY }
 
 @export var id: StringName
 @export var display_name: String
