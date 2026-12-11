@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scenes/combat/status_effect.gd" id="Status"]
+[resource]
+script = ExtResource("Status")
+key = &"lotus_frozen"
+display_name = "Frozen"
+duration = 3.0
+movement_multiplier = 0.0
+blocks_actions = true

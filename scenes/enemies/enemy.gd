@@ -57,6 +57,12 @@ func _process(delta: float):
 
 func advance(target: Combatant, delta: float, projectile_root: Node3D, navigation: TerrainNavigation = null):
 	_navigation = navigation
+	if vitals.effects.blocks_actions:
+		knockback = Vector3.ZERO
+		_reset_attack()
+		hide_warning()
+		move_with_gravity(Vector3.ZERO, delta)
+		return
 	if global_position.y < spawn_point.y - 7.0:
 		teleport_safely(spawn_point)
 		clear_pursuit()

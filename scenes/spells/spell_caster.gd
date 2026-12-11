@@ -65,7 +65,7 @@ func restore_cooldowns(saved: Dictionary[StringName, float]):
 func state_for(spell: Spell, aim: Aim) -> State:
 	if active != null and active == spell:
 		return State.CHANNELING if _channel_live else State.CASTING
-	if spell.id.is_empty() or spell.effects.is_empty() or _caster.health <= 0:
+	if spell.id.is_empty() or spell.effects.is_empty() or _caster.health <= 0 or _caster.effects.blocks_actions:
 		return State.UNAVAILABLE
 	for effect in spell.effects:
 		if effect == null or not effect.is_configured():
@@ -168,7 +168,7 @@ func _release():
 
 func _fire_payload() -> bool:
 	var spell := active
-	if _caster.health <= 0 or _target_state(spell, _locked_aim, true) != State.READY:
+	if _caster.health <= 0 or _caster.effects.blocks_actions or _target_state(spell, _locked_aim, true) != State.READY:
 		return false
 	if spell.requires_missing_health and _caster.health >= _caster.max_health:
 		return false

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/frost_lotus_effect.gd" id="Payload"]
+[sub_resource type="Resource" id="Prison"]
+script = ExtResource("Payload")
+[resource]
+script = ExtResource("Definition")
+id = &"frost_lotus_prison"
+display_name = "Frost Lotus Prison"
+school = &"Elemental"
+description = "Deal 1 damage and encase an enemy in a blooming ice lotus for 3 seconds, stopping movement and attacks."
+accent = Color(0.48, 0.83, 1, 1)
+icon_style = 3
+aim_mode = 0
+reach = 8.5
+mana_cost = 28
+cooldown = 6.0
+cast_time = 0.4
+effects = Array[ExtResource("Effect")]([SubResource("Prison")])

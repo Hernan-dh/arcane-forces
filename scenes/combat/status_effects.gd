@@ -11,6 +11,7 @@ class ActiveEffect:
 var _active: Dictionary[StringName, ActiveEffect] = {}
 var movement_multiplier := 1.0
 var blocks_damage := false
+var blocks_actions := false
 
 func _ready():
 	set_physics_process(not _active.is_empty())
@@ -72,7 +73,9 @@ func _physics_process(delta: float):
 func _update_modifiers():
 	movement_multiplier = 1.0
 	blocks_damage = false
+	blocks_actions = false
 	for active in _active.values():
 		movement_multiplier *= active.definition.movement_multiplier
 		blocks_damage = blocks_damage or active.definition.blocks_damage
+		blocks_actions = blocks_actions or active.definition.blocks_actions
 	changed.emit()

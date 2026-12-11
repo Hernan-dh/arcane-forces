@@ -2,7 +2,7 @@ extends Control
 
 const Spell = preload("res://scenes/spells/spell_definition.gd")
 
-enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET, EMPTY, LIGHTNING, SINGULARITY }
+enum Glyph { FROST, PULSE, MEND, TARGET, CHANNEL, COMET, EMPTY, LIGHTNING, SINGULARITY, LOTUS }
 
 @export var glyph := Glyph.FROST
 @export var ink := Color("#8ddff5")
@@ -19,6 +19,8 @@ func _glyph_for(spell: Spell) -> Glyph:
 		return Glyph.LIGHTNING
 	if spell.icon_style == Spell.IconStyle.SINGULARITY:
 		return Glyph.SINGULARITY
+	if spell.icon_style == Spell.IconStyle.LOTUS:
+		return Glyph.LOTUS
 	if spell.is_channeled():
 		return Glyph.CHANNEL
 	if spell.aim_mode == Spell.AimMode.DIRECTIONAL and spell.aim_at_cursor_point:
@@ -89,6 +91,16 @@ func _draw():
 			draw_polyline(spiral, ink, 1.7, true)
 			draw_circle(center, 3.3, Color("#140b24"))
 			draw_arc(center, 3.8, 0, TAU, 20, ink.lightened(0.6), 1.3, true)
+		Glyph.LOTUS:
+			for index in 5:
+				var angle := -PI * 0.5 + (index - 2) * 0.52
+				var tip := center + Vector2(cos(angle), sin(angle)) * 13
+				var side := Vector2(-sin(angle), cos(angle)) * 3.8
+				var middle := center.lerp(tip, 0.5)
+				var petal := PackedVector2Array([center + Vector2(0, 7), middle - side, tip, middle + side])
+				draw_colored_polygon(petal, ink.darkened(0.2))
+				petal.append(petal[0])
+				draw_polyline(petal, ink.lightened(0.5), 1.0, true)
 		Glyph.EMPTY:
 			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), ink, 1.25, true)
 			draw_line(center + Vector2(0, -6), center + Vector2(0, 6), ink, 1.25, true)
