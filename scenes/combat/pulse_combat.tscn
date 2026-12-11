@@ -16,6 +16,8 @@
 
 [ext_resource type="Resource" path="res://scenes/spells/frost_lotus_prison.tres" id="Lotus"]
 
+[ext_resource type="Resource" path="res://scenes/spells/solar_dome.tres" id="Solar"]
+
 [node name="PulseCombat" type="Node3D"]
 script = ExtResource("1")
 
@@ -25,7 +27,7 @@ script = ExtResource("Caster")
 [node name="AbilityLoadout" type="Node" parent="."]
 script = ExtResource("Loadout")
 basic_attack = ExtResource("ArcaneShot")
-library = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm"), ExtResource("ChainLightning"), ExtResource("Singularity"), ExtResource("Lotus")])
+library = Array[ExtResource("Definition")]([ExtResource("FrostBolt"), ExtResource("Pulse"), ExtResource("Mend"), ExtResource("RuneLance"), ExtResource("AetherStorm"), ExtResource("ChainLightning"), ExtResource("Singularity"), ExtResource("Lotus"), ExtResource("Solar")])
 default_slots = PackedStringArray("frost_bolt", "pulse", "mend", "rune_lance", "aether_storm")
 
 [node name="Projectiles" type="Node3D" parent="."]

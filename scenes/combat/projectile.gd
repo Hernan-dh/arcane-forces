@@ -63,6 +63,19 @@ func _physics_process(delta: float):
 	_ray.collision_mask = hit_mask
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(_ray)
+	var nearest := global_position.distance_squared_to(hit.position) if not hit.is_empty() else INF
+	var shield: Node3D
+	var shield_point := Vector3.ZERO
+	for barrier in get_tree().get_nodes_in_group("solar_domes"):
+		var point: Variant = barrier.intercept(global_position, next, _team)
+		if point is Vector3 and global_position.distance_squared_to(point) < nearest:
+			nearest = global_position.distance_squared_to(point)
+			shield = barrier
+			shield_point = point
+	if shield != null:
+		shield.flash(shield_point)
+		queue_free()
+		return
 	if not hit.is_empty():
 		_impact(hit, space)
 		return

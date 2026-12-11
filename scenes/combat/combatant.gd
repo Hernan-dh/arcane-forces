@@ -27,6 +27,10 @@ func receive_damage(amount: int, source_team: int, origin: Vector3, effect: Effe
 		return false
 	if source_team != Team.NEUTRAL and source_team == team:
 		return false
+	for barrier in get_tree().get_nodes_in_group("solar_domes"):
+		if barrier.protects(team, hit_center()):
+			barrier.flash(origin)
+			return false
 
 	health = maxi(0, health - amount)
 	var was_defeated := health == 0
