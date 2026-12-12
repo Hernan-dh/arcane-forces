@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scenes/spells/spell_definition.gd" id="Definition"]
+[ext_resource type="Script" path="res://scenes/spells/spell_effect.gd" id="Effect"]
+[ext_resource type="Script" path="res://scenes/spells/ashwing_effect.gd" id="Payload"]
+[sub_resource type="Resource" id="Passage"]
+script = ExtResource("Payload")
+[resource]
+script = ExtResource("Definition")
+id = &"ashwing_passage"
+display_name = "Ashwing Passage"
+school = &"Arcane"
+description = "Scatter into ash birds and pass up to 5 metres toward the cursor, slipping through thin obstacles to a clear, supported landing."
+accent = Color(1.0, 0.57, 0.23, 1)
+icon_style = 5
+aim_mode = 1
+reach = 5.0
+mana_cost = 22
+cooldown = 4.0
+cast_time = 0.15
+effects = Array[ExtResource("Effect")]([SubResource("Passage")])

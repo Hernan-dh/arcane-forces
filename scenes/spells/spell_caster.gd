@@ -211,6 +211,9 @@ func _directional_aim_point(spell: Spell, origin: Vector3) -> Vector3:
 	return origin + heading * distance
 
 func _target_state(spell: Spell, aim: Aim, live: bool) -> State:
+	for effect in spell.effects:
+		if not effect.can_cast(_caster, aim):
+			return State.BLOCKED
 	if spell.aim_mode == Spell.AimMode.TARGETED:
 		var target := aim.target
 		if not is_instance_valid(target) or target.health <= 0 or target.body.is_queued_for_deletion():
